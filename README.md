@@ -41,9 +41,14 @@ The static homepage introduces the Irish-inspired brand, eight launch service fa
 12. Controlled launch and ongoing monitoring.
 
 ## Deploy and status
-GitHub Pages deployment uses `.github/workflows/pages.yml`. In repository Settings → Pages, set **Build and deployment → Source → GitHub Actions**. The first deployment cannot be created by this connected automation because GitHub blocks it from enabling Pages on the repository; an owner must enable Pages once. Expected URL: https://cicangeorgealin.github.io/cican-connect/.
+GitHub Pages is enabled and the site is deployed through `.github/workflows/pages.yml`.
 
-The repository files are committed on `main`. The Actions workflow has been added and tested; its first deployment currently stops at Pages configuration because the repository Pages site has not been enabled. After the owner selects GitHub Actions in Settings → Pages, a subsequent workflow run can publish the site. Do not treat a successful GitHub commit as proof of a successful public deployment.
+- Public website: https://cicangeorgealin.github.io/cican-connect/
+- Hosting: GitHub Pages (free)
+- Deployment method: GitHub Actions
+- Latest confirmed deployment: 12 December 2026 — workflow completed successfully; Pages configuration, artifact upload and publication all passed.
+
+A successful deployment confirms that GitHub accepted and published the Pages artifact. It does not by itself prove every browser/device rendering detail; responsive and accessibility checks remain part of the QA roadmap.
 
 ## Important
 This is an early prototype, not a live transactional marketplace. It currently has no backend, user accounts, provider database, customer enquiry storage, payments or operational verification workflow. Do not collect sensitive personal information or publish provider verification claims until the relevant legal, consent, security and moderation workflows have been implemented and tested.
