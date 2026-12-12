@@ -91,3 +91,6 @@ Reviewer-role administration now has a private append-only audit log. PostgreSQL
 ## Reviewer conflict and independent approval controls
 
 Migration 0004 adds private reviewer conflict declarations and a two-person approval gate for applications explicitly flagged by a database owner. A reviewer who declares a conflict cannot act on that application. For a flagged approval, the first reviewer can only move the case to pending_independent_review; a distinct, unconflicted reviewer must make the final approval/decline decision. Both reviewer identities are recorded. The feature does not publish a public provider profile, and the control is not active automatically for every application. It remains a prototype pending independent SQL/security review and live-backend validation.
+
+
+Migration 0005 adds an append-only audit of independent-review configuration, freezes the requirement once the first reviewer has acted, prevents deletion of its control record, and allows applicants to withdraw while a second review is pending. These safeguards are tested in the disposable PostgreSQL 16 CI workflow. They remain database-owner-controlled prototype mechanisms; they do not prove the identity of a human administrator.
