@@ -249,6 +249,23 @@ def main():
         and "No SQL has been run in Supabase" in publication_design,
         "publication transaction design explicitly remains non-production and unapplied",
     )
+    package_design_path = ROOT / "PROVIDER_PACKAGE_CONFIRMATION_DESIGN.md"
+    require(package_design_path.is_file(), "complete provider package confirmation design exists")
+    package_design = package_design_path.read_text(encoding="utf-8")
+    require(
+        all(term in package_design for term in [
+            "Proposed package identity", "Canonicalization and hashing",
+            "Snapshot lifecycle", "Invalidation rules", "Provider confirmation record",
+            "Reviewer decision binding", "Concurrency and atomicity",
+            "Required synthetic regression tests", "NO-GO for Supabase implementation",
+        ]),
+        "package confirmation design covers immutable snapshots, hashes, invalidation, reviewer binding and tests",
+    )
+    require(
+        "No SQL executed in Supabase" in package_design
+        and "Design proposal only" in package_design,
+        "package confirmation design remains documentation-only",
+    )
     test_plan = (ROOT / "SUPABASE_SECURITY_TEST_PLAN.md").read_text(encoding="utf-8")
     require("Synthetic test identities" in test_plan and "Expected result" in test_plan, "security plan defines synthetic role tests and expected outcomes")
     bootstrap_path = ROOT / "supabase" / "tests" / "bootstrap.sql"
