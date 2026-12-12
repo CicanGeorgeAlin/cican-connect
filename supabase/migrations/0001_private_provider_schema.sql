@@ -28,6 +28,8 @@ create table if not exists private.provider_applications (
     check (application_status in ('draft','submitted','under_review','needs_information','approved_limited','declined','withdrawn')),
   privacy_notice_version text,
   provider_terms_version text,
+  privacy_notice_acknowledged_at timestamptz,
+  provider_terms_accepted_at timestamptz,
   accuracy_confirmed_at timestamptz,
   submitted_at timestamptz,
   decision_at timestamptz,
