@@ -38,6 +38,7 @@ The static homepage introduces the Irish-inspired brand, eight service families 
 - [Provider workflow preview](provider-workflow-preview.html) — non-production walkthrough of provider application requirements, human review, evidence states and pre-launch safeguards.
 - [Backend decision](BACKEND_DECISION.md) — provisional zero-cost backend comparison, Supabase prototype choice, security boundaries and release gates.
 - [Supabase migration installation plan](SUPABASE_MIGRATION_INSTALLATION_PLAN.md) — exact ordered migration inventory, current no-go gates, recovery precautions and post-install verification requirements; preparation only.
+- [Read-only post-install SQL checks](supabase/verification/post_install_read_only_checks.sql) — catalog, RLS, direct privilege, RPC grant, registry-count and empty-directory checks; run only after an explicitly approved installation.
 - [Supabase prototype schema](supabase/migrations/0001_private_provider_schema.sql) — private-first SQL scaffold; no browser access to application data and no live account connected.
 - [Reviewer-role audit migration](supabase/migrations/0003_reviewer_role_audit.sql) — private append-only audit of reviewer-role assignment, change and revocation; manual database-owner provisioning remains in place.
 - [Reviewer access lifecycle migration](supabase/migrations/0008_reviewer_access_lifecycle.sql) — senior moderators can suspend/reinstate ordinary reviewers; reviewer grants can carry expiry dates; suspended/expired roles fail authorization checks and lifecycle changes are audited.
