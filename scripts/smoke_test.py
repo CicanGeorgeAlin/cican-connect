@@ -305,6 +305,24 @@ def main():
         and "no SQL is run in Supabase" in evidence_workflow,
         "evidence review design retains no-live-collection and no-publication boundary",
     )
+    reviewer_design_path = ROOT / "EVIDENCE_REVIEWER_PERMISSION_WORKBENCH_DESIGN.md"
+    require(reviewer_design_path.is_file(), "evidence reviewer permission/workbench design exists")
+    reviewer_design = reviewer_design_path.read_text(encoding="utf-8")
+    require(
+        all(term in reviewer_design for term in [
+            "Existing authority model", "Proposed least-privilege permission model",
+            "Assignment, conflicts and independent review", "Queue model and case assignment",
+            "Data-access and API security requirements", "Required synthetic security and workflow tests",
+        ]),
+        "reviewer design covers separate capabilities, scoped access, conflicts, queue and security tests",
+    )
+    require(
+        "Application reviewer without evidence capability" in reviewer_design
+        and "Senior moderator without evidence capability" in reviewer_design
+        and "no queue, no endpoint and no database changes" in reviewer_design
+        and "No SQL is run in Supabase" in reviewer_design,
+        "reviewer design prevents role inheritance and live backend claims",
+    )
     test_plan = (ROOT / "SUPABASE_SECURITY_TEST_PLAN.md").read_text(encoding="utf-8")
     require("Synthetic test identities" in test_plan and "Expected result" in test_plan, "security plan defines synthetic role tests and expected outcomes")
     bootstrap_path = ROOT / "supabase" / "tests" / "bootstrap.sql"
