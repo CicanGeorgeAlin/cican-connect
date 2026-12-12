@@ -41,6 +41,25 @@ BEGIN
     RAISE NOTICE 'PASS: service role has no direct private-table access';
   END;
   BEGIN
+    PERFORM 1 FROM private.reviewer_roles;
+    RAISE EXCEPTION 'FAIL: service role directly read reviewer roles';
+  EXCEPTION WHEN insufficient_privilege THEN
+    RAISE NOTICE 'PASS: service role cannot read reviewer assignments';
+  END;
+  BEGIN
+    INSERT INTO private.reviewer_roles(user_id,role,assigned_by)
+    VALUES ('00000000-0000-4000-8000-000000000003','reviewer','00000000-0000-4000-8000-000000000004');
+    RAISE EXCEPTION 'FAIL: service role directly assigned reviewer role';
+  EXCEPTION WHEN insufficient_privilege THEN
+    RAISE NOTICE 'PASS: service role cannot assign reviewer roles';
+  END;
+  BEGIN
+    PERFORM 1 FROM private.reviewer_role_events;
+    RAISE EXCEPTION 'FAIL: service role directly read reviewer role audit';
+  EXCEPTION WHEN insufficient_privilege THEN
+    RAISE NOTICE 'PASS: service role cannot read reviewer role audit';
+  END;
+  BEGIN
     INSERT INTO public.provider_directory(public_slug,display_name,provider_publication_confirmed_at)
     VALUES ('synthetic-service-forbidden','Must Not Publish',now());
     RAISE EXCEPTION 'FAIL: service role directly wrote public directory';
