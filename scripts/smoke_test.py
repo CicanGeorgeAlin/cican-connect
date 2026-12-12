@@ -179,7 +179,7 @@ def main():
     require(bootstrap_path.is_file() and workflow_test_path.is_file(), "ephemeral PostgreSQL bootstrap and integration tests exist")
     require(db_workflow_path.is_file(), "database integration workflow exists")
     db_workflow = db_workflow_path.read_text(encoding="utf-8")
-    require("postgres:16" in db_workflow and "0001_private_provider_schema.sql" in db_workflow and "0002_application_workflow_rpcs.sql" in db_workflow and "0003_reviewer_role_audit.sql" in db_workflow and "0004_independent_review_controls.sql" in db_workflow and "0005_independent_review_audit.sql" in db_workflow and "0006_reviewer_authority_hierarchy.sql" in db_workflow, "database workflow runs all six migrations on PostgreSQL 16")
+    require("postgres:16" in db_workflow and "0001_private_provider_schema.sql" in db_workflow and "0002_application_workflow_rpcs.sql" in db_workflow and "0003_reviewer_role_audit.sql" in db_workflow and "0004_independent_review_controls.sql" in db_workflow and "0005_independent_review_audit.sql" in db_workflow and "0006_reviewer_authority_hierarchy.sql" in db_workflow and "0007_independent_review_configuration_rpc.sql" in db_workflow, "database workflow runs all seven migrations on PostgreSQL 16")
     workflow_tests = workflow_test_path.read_text(encoding="utf-8")
     role_audit_path = ROOT / "supabase" / "migrations" / "0003_reviewer_role_audit.sql"
     require(role_audit_path.is_file(), "reviewer role audit migration exists")
@@ -200,6 +200,9 @@ def main():
     require("independent review configuration is audited" in workflow_tests and "independent review requirement is locked after first approval" in workflow_tests, "database tests audit and freeze independent review requirements")
     require("applicant can withdraw while independent review is pending" in workflow_tests, "database tests preserve applicant withdrawal during second review")
     require("application_review_control_events are append-only" in workflow_tests, "database tests protect independent review configuration audit history")
+    require("public.require_independent_application_review" in (ROOT / "supabase" / "migrations" / "0007_independent_review_configuration_rpc.sql").read_text(encoding="utf-8"), "senior moderators configure independent review through an authenticated RPC")
+    require("database-owner supplied actor UUID is not trusted" in workflow_tests and "independent-review configuration records authenticated senior moderator" in workflow_tests, "database tests verify independent-review actor attribution and prevent owner-supplied identity spoofing")
+    require("independent-review configuration requires senior moderator" in workflow_tests, "database tests prevent ordinary reviewers from changing independent-review requirements")
     require("service role cannot read reviewer assignments" in workflow_tests and "service role cannot assign reviewer roles" in workflow_tests and "service role cannot read reviewer role audit" in workflow_tests, "database tests deny service-role reviewer administration and audit access")
     require("application stores notice/terms versions and acknowledgement timestamps" in workflow_tests, "database integration tests verify acknowledgement timestamps and notice/terms versions are persisted")
     require(workflow_tests.count("DO $$") == workflow_tests.count("END $$;") and "DO $\n" not in workflow_tests and "END $;" not in workflow_tests, "database test blocks use valid matching PostgreSQL delimiters")
