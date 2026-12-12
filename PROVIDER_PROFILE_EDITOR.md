@@ -69,4 +69,4 @@ This is not a live editor or a launch-ready backend. A production owner-scoped r
 
 The service workflow is documented in `PROVIDER_SERVICE_CATALOGUE.md`. It uses 73 stable IDs from the eight launch categories. The owner submits one service at a time with description, exclusions and a defined pricing type; numeric prices are EUR with an explicit unit. An independent `catalogue_version` prevents stale updates across both service and area changes. The separate area workflow allows explicit declaration or withdrawal of the four controlled Dublin local-authority areas. New or changed declarations remain private and pending; provider functions cannot write moderation fields or publish.
 
-This is database RPC scaffolding only. No provider-facing service editor, owner-scoped read API or live Supabase connection exists yet.
+An interactive [provider service editor preview](provider-service-editor-preview.html) now demonstrates the catalogue and coverage workflow. It is a static, local-only preview: no provider-facing account, owner-scoped read API, data submission or live Supabase connection exists.
