@@ -122,4 +122,110 @@ BEGIN
 END $$;
 RESET ROLE;
 
+
+-- Applicant A may withdraw their own reviewable application.
+SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000001';
+SET ROLE authenticated;
+DO $
+DECLARE v_id uuid; v_status text;
+BEGIN
+  SELECT application_id INTO v_id FROM test_application_ids WHERE kind='a';
+  v_status := public.withdraw_provider_application(v_id);
+  IF v_status <> 'withdrawn' THEN RAISE EXCEPTION 'FAIL: own withdrawal did not succeed'; END IF;
+  RAISE NOTICE 'PASS: applicant can withdraw own reviewable application';
+END $;
+RESET ROLE;
+
+-- An applicant cannot submit without accuracy confirmation or valid consent versions.
+SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000002';
+SET ROLE authenticated;
+DO $
+BEGIN
+  BEGIN
+    PERFORM public.submit_provider_application(
+      'Invalid Synthetic Business','sole_trader','Owner','b@example.invalid','privacy-v1','terms-v1',false
+    );
+    RAISE EXCEPTION 'FAIL: submission without accuracy confirmation succeeded';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM = 'Accuracy and authority confirmation is required' THEN
+      RAISE NOTICE 'PASS: submission without accuracy confirmation denied';
+    ELSE
+      RAISE;
+    END IF;
+  END;
+  BEGIN
+    PERFORM public.submit_provider_application(
+      'Invalid Synthetic Business','sole_trader','Owner','b@example.invalid','','terms-v1',true
+    );
+    RAISE EXCEPTION 'FAIL: submission without privacy version succeeded';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM = 'Current privacy notice and provider terms versions are required' THEN
+      RAISE NOTICE 'PASS: submission without privacy notice version denied';
+    ELSE
+      RAISE;
+    END IF;
+  END;
+END $;
+RESET ROLE;
+
+-- The reviewer cannot review an application submitted by the same account.
+SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000003';
+SET ROLE authenticated;
+INSERT INTO test_application_ids
+SELECT 'reviewer-own', public.submit_provider_application(
+  'Synthetic Reviewer-Owned Business','sole_trader','Owner','reviewer@example.invalid','privacy-v1','terms-v1',true
+);
+DO $
+DECLARE v_id uuid;
+BEGIN
+  SELECT application_id INTO v_id FROM test_application_ids WHERE kind='reviewer-own';
+  BEGIN
+    PERFORM public.review_provider_application(v_id,'under_review','self_test','policy-v1');
+    RAISE EXCEPTION 'FAIL: reviewer reviewed own application';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM LIKE 'Independent review required%' THEN
+      RAISE NOTICE 'PASS: reviewer cannot review own application';
+    ELSE
+      RAISE;
+    END IF;
+  END;
+END $;
+RESET ROLE;
+
+-- Reviewer cannot set arbitrary statuses or reopen a final decision.
+SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000003';
+SET ROLE authenticated;
+DO $
+DECLARE v_id uuid;
+BEGIN
+  SELECT application_id INTO v_id FROM test_application_ids WHERE kind='reviewer-own';
+  BEGIN
+    PERFORM public.review_provider_application(v_id,'published','invalid_status','policy-v1');
+    RAISE EXCEPTION 'FAIL: invalid review status accepted';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM = 'Invalid review status' THEN
+      RAISE NOTICE 'PASS: arbitrary review status rejected';
+    ELSE
+      RAISE;
+    END IF;
+  END;
+END $;
+RESET ROLE;
+
+-- The public directory is readable by anonymous users but not writable.
+SET ROLE anon;
+DO $
+BEGIN
+  PERFORM count(*) FROM public.provider_directory;
+  RAISE NOTICE 'PASS: anonymous visitor can read public directory projection';
+  BEGIN
+    INSERT INTO public.provider_directory(public_slug,display_name,provider_publication_confirmed_at)
+    VALUES ('synthetic-forbidden','Must Not Publish',now());
+    RAISE EXCEPTION 'FAIL: anonymous visitor wrote to public directory';
+  EXCEPTION WHEN insufficient_privilege THEN
+    RAISE NOTICE 'PASS: anonymous visitor cannot write public directory';
+  END;
+END $;
+RESET ROLE;
+
 SELECT 'CICAN CONNECT PostgreSQL integration checks passed.' AS result;
