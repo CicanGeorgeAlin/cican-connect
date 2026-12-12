@@ -55,5 +55,7 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/0002_application_workflow_rpcs.sql
       - name: Apply reviewer role audit migration
         run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/0003_reviewer_role_audit.sql
+      - name: Apply independent review controls migration
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/0004_independent_review_controls.sql
       - name: Run synthetic role, workflow and affirmative acceptance integration tests
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/workflow.sql
