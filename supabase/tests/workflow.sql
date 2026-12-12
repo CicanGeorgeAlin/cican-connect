@@ -1107,6 +1107,7 @@ SELECT 'CICAN CONNECT PostgreSQL integration checks passed.' AS result;
 
 -- Version-specific provider confirmation is private and is never publication approval.
 CREATE TEMP TABLE test_business_ids (business_id uuid NOT NULL);
+GRANT SELECT ON test_business_ids TO authenticated;
 UPDATE private.provider_applications
 SET application_status='approved_limited'
 WHERE id=(SELECT application_id FROM test_application_ids WHERE kind='a');
