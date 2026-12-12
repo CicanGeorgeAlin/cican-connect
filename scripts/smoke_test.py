@@ -151,6 +151,7 @@ def main():
     require("grant select, insert on table private.review_events to service_role" in schema_sql, "audit events are append-only for service role")
     require("price_type text check (price_type in ('fixed','from','estimate','quote_required'))" in schema_sql, "service offerings use explicit price types")
     require("price_currency text not null default 'EUR'" in schema_sql and "price_unit text" in schema_sql, "service pricing declares EUR and a unit")
+    require("privacy_notice_acknowledged_at timestamptz" in schema_sql and "provider_terms_accepted_at timestamptz" in schema_sql, "application schema records notice acknowledgement and provider terms acceptance")
     require("grant all on table private.review_events to service_role" not in schema_sql, "service role cannot update or delete audit events through table grants")
     require("SUPABASE_SECURITY_TEST_PLAN.md" in (ROOT / "README.md").read_text(encoding="utf-8"), "README indexes the Supabase security test plan")
     require("SUPABASE_SETUP_RUNBOOK.md" in (ROOT / "README.md").read_text(encoding="utf-8"), "README indexes the Supabase setup runbook")
@@ -185,6 +186,7 @@ def main():
     require("arbitrary review status rejected" in workflow_tests, "database integration tests reject arbitrary review statuses")
     require("anonymous visitor can read public directory projection" in workflow_tests and "anonymous visitor cannot write public directory" in workflow_tests, "database integration tests enforce public directory read-only access")
     require("submission without accuracy confirmation denied" in workflow_tests and "submission without privacy notice version denied" in workflow_tests, "database integration tests enforce application confirmation and notice versions")
+    require("submission without privacy notice acknowledgement denied" in workflow_tests and "submission without provider terms acceptance denied" in workflow_tests, "database integration tests require affirmative notice acknowledgement and provider terms acceptance")
     require("Local PostgreSQL CI harness" in test_plan, "security plan documents the limits of local PostgreSQL integration")
     print("CICAN CONNECT static release smoke checks passed.")
 
