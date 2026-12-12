@@ -114,6 +114,19 @@ def main():
     require("does not send or store your search" in directory_html, "directory preview discloses local-only search behaviour")
     require('href="directory.html"' in html, "homepage links to the directory preview")
     require(SITE_URL + "directory.html" in locations, "XML sitemap includes the directory preview")
+
+    profile_path = ROOT / "provider-profile-preview.html"
+    require(profile_path.is_file(), "provider profile preview page exists")
+    profile_html = profile_path.read_text(encoding="utf-8")
+    profile_parser = SiteParser()
+    profile_parser.feed(profile_html)
+    profile_canonical = next((x.get("href") for x in profile_parser.links if x.get("rel") == "canonical"), None)
+    require(profile_canonical == SITE_URL + "provider-profile-preview.html", "provider profile preview canonical URL is correct")
+    require("DEMONSTRATION ONLY" in profile_html and "NOT A REAL BUSINESS" in profile_html, "provider profile is clearly labelled fictional")
+    require("Not checked — demo" in profile_html, "provider evidence states are not falsely represented as verified")
+    require("cannot be contacted" in profile_html, "fictional provider profile cannot be mistaken for a contactable listing")
+    require("provider-profile-preview.html" in directory_html, "directory preview links to provider profile example")
+    require(SITE_URL + "provider-profile-preview.html" in locations, "XML sitemap includes the provider profile preview")
     print("CICAN CONNECT static release smoke checks passed.")
 
 if __name__ == "__main__":
