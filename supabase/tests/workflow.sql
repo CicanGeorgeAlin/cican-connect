@@ -1,4 +1,5 @@
 \set ON_ERROR_STOP on
+-- CI rerun marker: exercise the corrected migration from the current main branch.
 -- Run after migrations 0001 and 0002 in the disposable test database.
 INSERT INTO auth.users(id,email) VALUES
  ('00000000-0000-4000-8000-000000000001','applicant-a@example.invalid'),
