@@ -153,6 +153,7 @@ def main():
     require("price_currency text not null default 'EUR'" in schema_sql and "price_unit text" in schema_sql, "service pricing declares EUR and a unit")
     require("privacy_notice_acknowledged_at timestamptz" in schema_sql and "provider_terms_accepted_at timestamptz" in schema_sql, "application schema records notice acknowledgement and provider terms acceptance")
     require("private.active_application_documents" in schema_sql and "active_application_documents" in schema_sql.split("foreach t in array array[", 1)[1].split("] loop", 1)[0], "active application document versions are private and server-managed")
+    require("revoke all on table private.active_application_documents from service_role" in schema_sql, "service role cannot change active legal-document versions")
     require("grant all on table private.review_events to service_role" not in schema_sql, "service role cannot update or delete audit events through table grants")
     require("SUPABASE_SECURITY_TEST_PLAN.md" in (ROOT / "README.md").read_text(encoding="utf-8"), "README indexes the Supabase security test plan")
     require("SUPABASE_SETUP_RUNBOOK.md" in (ROOT / "README.md").read_text(encoding="utf-8"), "README indexes the Supabase setup runbook")
@@ -191,6 +192,7 @@ def main():
     require("submission without accuracy confirmation denied" in workflow_tests and "submission without privacy notice version denied" in workflow_tests, "database integration tests enforce application confirmation and notice versions")
     require("submission without privacy notice acknowledgement denied" in workflow_tests and "submission without provider terms acceptance denied" in workflow_tests, "database integration tests require affirmative notice acknowledgement and provider terms acceptance")
     require("non-current document version rejected" in workflow_tests and "Privacy notice or provider terms version is not current" in rpc_sql, "database integration tests reject browser-supplied stale document versions")
+    require("service role cannot alter active document versions" in workflow_tests, "database integration tests protect active document configuration from service-role writes")
     require("Local PostgreSQL CI harness" in test_plan, "security plan documents the limits of local PostgreSQL integration")
     print("CICAN CONNECT static release smoke checks passed.")
 
