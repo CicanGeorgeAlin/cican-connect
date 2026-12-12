@@ -28,7 +28,7 @@ The static homepage introduces the Irish-inspired brand, eight launch service fa
 1. Competitor and product research — desk research and product specification documented; deeper browser-level UX audit remains.
 2. Brand, accessibility and UX system — initial responsive homepage committed; formal accessibility testing remains.
 3. Searchable Dublin service taxonomy — homepage categories aligned to the eight launch families; client-side service-term matching and common aliases implemented; 13 sample searches passed in a local JavaScript harness; demand validation and real browser/mobile QA remain.
-4. Provider onboarding and evidence workflow.
+4. Provider onboarding and evidence workflow — process and minimum-data requirements documented; implementation waits for secure backend and privacy/legal review.
 5. Secure backend, moderation and privacy controls.
 6. Customer enquiries and provider responses.
 7. Reviews with anti-manipulation controls.
