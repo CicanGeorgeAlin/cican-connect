@@ -7,7 +7,8 @@ INSERT INTO auth.users(id,email) VALUES
  ('00000000-0000-4000-8000-000000000003','reviewer@example.invalid'),
  ('00000000-0000-4000-8000-000000000004','admin@example.invalid'),
  ('00000000-0000-4000-8000-000000000005','reviewer-two@example.invalid'),
- ('00000000-0000-4000-8000-000000000006','senior-moderator-two@example.invalid')
+ ('00000000-0000-4000-8000-000000000006','senior-moderator-two@example.invalid'),
+ ('00000000-0000-4000-8000-000000000007','reviewer-expiry@example.invalid')
 ON CONFLICT DO NOTHING;
 
 -- Test-only active versions are seeded by the database owner, never by browser roles.
@@ -212,7 +213,7 @@ SELECT public.assign_reviewer_role('00000000-0000-4000-8000-000000000003');
 SELECT public.assign_reviewer_role('00000000-0000-4000-8000-000000000005');
 RESET ROLE;
 
-DO $$
+DO $
 DECLARE v_count integer; v_actor uuid; v_source text; v_session text;
 BEGIN
   SELECT count(*) INTO v_count FROM private.reviewer_role_events
@@ -227,7 +228,120 @@ BEGIN
     RAISE EXCEPTION 'FAIL: reviewer grant audit does not identify the authenticated actor';
   END IF;
   RAISE NOTICE 'PASS: reviewer grant audit records the authenticated senior moderator';
-END $$;
+END $;
+
+-- Grant a reviewer role with a bounded lifetime.
+SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000004';
+SET ROLE authenticated;
+SELECT public.assign_reviewer_role('00000000-0000-4000-8000-000000000007',now()+interval '30 days');
+RESET ROLE;
+
+DO $
+DECLARE v_expiry timestamptz; v_status text;
+BEGIN
+  SELECT expires_at,access_status INTO v_expiry,v_status
+  FROM private.reviewer_roles WHERE user_id='00000000-0000-4000-8000-000000000007';
+  IF v_expiry IS NULL OR v_expiry <= now() OR v_status <> 'active' THEN
+    RAISE EXCEPTION 'FAIL: reviewer expiry was not stored';
+  END IF;
+  RAISE NOTICE 'PASS: reviewer access can be granted with an expiry date';
+END $;
+
+-- Suspension immediately removes permissions but retains the role and history.
+SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000004';
+SET ROLE authenticated;
+SELECT public.suspend_reviewer_role('00000000-0000-4000-8000-000000000003','temporary_review_pause');
+RESET ROLE;
+
+SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000003';
+SET ROLE authenticated;
+DO $
+DECLARE v_id uuid;
+BEGIN
+  SELECT application_id INTO v_id FROM test_application_ids WHERE kind='a';
+  BEGIN
+    PERFORM public.review_provider_application(v_id,'under_review','suspended_attempt','policy-v1');
+    RAISE EXCEPTION 'FAIL: suspended reviewer retained decision access';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM = 'Reviewer permission required' THEN
+      RAISE NOTICE 'PASS: suspended reviewer cannot review applications';
+    ELSE RAISE; END IF;
+  END;
+  BEGIN
+    PERFORM public.declare_reviewer_conflict(v_id,'other');
+    RAISE EXCEPTION 'FAIL: suspended reviewer declared a conflict';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM = 'Reviewer permission required' THEN
+      RAISE NOTICE 'PASS: suspended reviewer cannot declare reviewer conflicts';
+    ELSE RAISE; END IF;
+  END;
+END $;
+RESET ROLE;
+
+-- Only an active senior moderator can reinstate the reviewer.
+SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000004';
+SET ROLE authenticated;
+SELECT public.reinstate_reviewer_role('00000000-0000-4000-8000-000000000003','review_pause_resolved');
+RESET ROLE;
+
+DO $
+DECLARE v_status text; v_events integer;
+BEGIN
+  SELECT access_status INTO v_status FROM private.reviewer_roles
+  WHERE user_id='00000000-0000-4000-8000-000000000003';
+  SELECT count(*) INTO v_events FROM private.reviewer_role_events
+  WHERE subject_user_id='00000000-0000-4000-8000-000000000003'
+    AND event_type='role_status_changed';
+  IF v_status <> 'active' OR v_events < 2 THEN
+    RAISE EXCEPTION 'FAIL: reviewer suspension/reinstatement lifecycle not audited';
+  END IF;
+  RAISE NOTICE 'PASS: reviewer suspension and reinstatement are audited';
+END $;
+
+-- Expired roles remain in the audit history but no longer authorise actions.
+UPDATE private.reviewer_roles SET expires_at=now()-interval '1 minute'
+WHERE user_id='00000000-0000-4000-8000-000000000007';
+
+SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000007';
+SET ROLE authenticated;
+DO $
+DECLARE v_id uuid;
+BEGIN
+  SELECT application_id INTO v_id FROM test_application_ids WHERE kind='a';
+  BEGIN
+    PERFORM public.review_provider_application(v_id,'under_review','expired_attempt','policy-v1');
+    RAISE EXCEPTION 'FAIL: expired reviewer retained decision access';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM = 'Reviewer permission required' THEN
+      RAISE NOTICE 'PASS: expired reviewer cannot review applications';
+    ELSE RAISE; END IF;
+  END;
+  BEGIN
+    PERFORM public.declare_reviewer_conflict(v_id,'other');
+    RAISE EXCEPTION 'FAIL: expired reviewer declared a conflict';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM = 'Reviewer permission required' THEN
+      RAISE NOTICE 'PASS: expired reviewer cannot declare reviewer conflicts';
+    ELSE RAISE; END IF;
+  END;
+END $;
+RESET ROLE;
+
+DO $
+DECLARE v_actor uuid; v_source text; v_previous timestamptz; v_next timestamptz;
+BEGIN
+  SELECT actor_id,actor_identity_source,previous_expires_at,new_expires_at
+  INTO v_actor,v_source,v_previous,v_next
+  FROM private.reviewer_role_events
+  WHERE subject_user_id='00000000-0000-4000-8000-000000000007'
+    AND event_type='role_status_changed'
+  ORDER BY occurred_at DESC LIMIT 1;
+  IF v_actor IS NOT NULL OR v_source <> 'database_owner_session_unattributed'
+     OR v_previous IS NULL OR v_next >= now() THEN
+    RAISE EXCEPTION 'FAIL: reviewer expiry audit does not preserve unattributed actor and timestamps';
+  END IF;
+  RAISE NOTICE 'PASS: reviewer expiry is audited without inventing a human actor';
+END $;
 
 SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000003';
 SET ROLE authenticated;
