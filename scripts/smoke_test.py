@@ -209,12 +209,6 @@ def main():
         all("provider_directory" not in sql.lower() for sql in provider_migration_sql),
         "provider confirmation, profile editing and service catalogue migrations cannot write or reference the public directory",
     )
-    require(
-        "provider confirmation unexpectedly published a directory record" in workflow_tests
-        and "private profile edit unexpectedly published a directory record" in workflow_tests
-        and "service declaration auto-published a directory entry" in workflow_tests,
-        "database regression tests prove provider confirmation, profile edits and service declarations remain unpublished",
-    )
     publication_policy = (ROOT / "PROVIDER_PUBLICATION_POLICY.md").read_text(encoding="utf-8")
     require(
         "No publication endpoint exists" in publication_policy
@@ -268,6 +262,12 @@ def main():
     require(workflow_tests.count("DO $$") == workflow_tests.count("END $$;") and "DO $\n" not in workflow_tests and "END $;" not in workflow_tests, "database test blocks use valid matching PostgreSQL delimiters")
     require("cross-applicant withdrawal denied" in workflow_tests and "non-reviewer review RPC denied" in workflow_tests, "database integration tests cover applicant ownership and reviewer permissions")
     require("audit update trigger rejects mutation" in workflow_tests and "does not auto-publish" in workflow_tests, "database integration tests cover audit immutability and publication boundary")
+    require(
+        "provider confirmation unexpectedly published a directory record" in workflow_tests
+        and "private profile edit unexpectedly published a directory record" in workflow_tests
+        and "service declaration auto-published a directory entry" in workflow_tests,
+        "database regression tests prove provider confirmation, profile edits and service declarations remain unpublished",
+    )
     require("applicant can withdraw own reviewable application" in workflow_tests, "database integration tests cover applicant self-withdrawal")
     require("reviewer cannot review own application" in workflow_tests, "database integration tests prevent reviewer self-review")
     require("arbitrary review status rejected" in workflow_tests, "database integration tests reject arbitrary review statuses")
