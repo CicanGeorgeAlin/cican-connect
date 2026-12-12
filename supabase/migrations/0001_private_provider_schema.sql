@@ -17,6 +17,15 @@ create table if not exists private.reviewer_roles (
   assigned_at timestamptz not null default now()
 );
 
+-- The only accepted application document versions are set by a trusted server-side
+-- operator. Browser-supplied version strings are compared with this active record.
+create table if not exists private.active_application_documents (
+  config_key text primary key default 'active' check (config_key = 'active'),
+  privacy_notice_version text not null check (length(trim(privacy_notice_version)) between 1 and 40),
+  provider_terms_version text not null check (length(trim(provider_terms_version)) between 1 and 40),
+  updated_at timestamptz not null default now()
+);
+
 create table if not exists private.provider_applications (
   id uuid primary key default gen_random_uuid(),
   applicant_user_id uuid not null references auth.users(id) on delete restrict,
@@ -137,7 +146,7 @@ do $$
 declare t text;
 begin
   foreach t in array array[
-    'reviewer_roles','provider_applications','business_profiles',
+    'reviewer_roles','active_application_documents','provider_applications','business_profiles',
     'service_offerings','service_areas','claim_checks','review_events'
   ] loop
     execute format('alter table private.%I enable row level security', t);
