@@ -231,6 +231,24 @@ def main():
         and "migrations remain committed to GitHub only" in publication_checklist,
         "publication checklist accurately states the non-production implementation boundary",
     )
+    publication_design_path = ROOT / "PROVIDER_PUBLICATION_TRANSACTION_DESIGN.md"
+    require(publication_design_path.is_file(), "controlled provider publication transaction design exists")
+    publication_design = publication_design_path.read_text(encoding="utf-8")
+    require(
+        all(term in publication_design for term in [
+            "Critical design gaps", "Proposed publication state machine",
+            "Required gates", "Reviewer and independence model",
+            "Public projection allowlist", "Atomic transaction outline",
+            "Pause, suspension, removal and expiry", "Required synthetic regression tests",
+            "Current decision: NO-GO.",
+        ]),
+        "publication transaction design documents version binding, reviewer controls, allowlist, atomicity, lifecycle and test gates",
+    )
+    require(
+        "No publication RPC" in publication_design
+        and "No SQL has been run in Supabase" in publication_design,
+        "publication transaction design explicitly remains non-production and unapplied",
+    )
     test_plan = (ROOT / "SUPABASE_SECURITY_TEST_PLAN.md").read_text(encoding="utf-8")
     require("Synthetic test identities" in test_plan and "Expected result" in test_plan, "security plan defines synthetic role tests and expected outcomes")
     bootstrap_path = ROOT / "supabase" / "tests" / "bootstrap.sql"
