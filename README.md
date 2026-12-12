@@ -94,3 +94,6 @@ Migration 0004 adds private reviewer conflict declarations and a two-person appr
 
 
 Migration 0005 adds an append-only audit of independent-review configuration, freezes the requirement once the first reviewer has acted, prevents deletion of its control record, and allows applicants to withdraw while a second review is pending. These safeguards are tested in the disposable PostgreSQL 16 CI workflow. They remain database-owner-controlled prototype mechanisms; they do not prove the identity of a human administrator.
+
+
+The five-migration reviewer-control prototype passed PostgreSQL 16 integration workflow **48971513349** on 12 December 2026. The suite verified conflict declaration and reviewer exclusion, a separate reviewer proceeding, two-person approval for an explicitly flagged application, the requirement lock after first approval, private configuration audit immutability, service-role isolation and applicant withdrawal while waiting for second review. GitHub Pages deployment **48971513440** passed all static smoke checks and publication stages. These are synthetic local CI results only; the live Supabase backend remains unconnected and no real applications are accepted.
