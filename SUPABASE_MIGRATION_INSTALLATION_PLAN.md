@@ -79,6 +79,8 @@ Until all five gates are satisfied, do not paste or execute migration SQL in the
 
 ## 6. Post-install verification requirements
 
+A read-only SQL query pack is committed at `supabase/verification/post_install_read_only_checks.sql`. It inspects schema/table privileges, RLS flags, sequence grants, expected RPC execution grants, registry counts, expected private tables, the obsolete reviewer-assignment overload and the initial public-directory row count. It does not modify data. Run it only after installation has been explicitly approved and completed; it does not verify Supabase Dashboard Data API exposure or replace authenticated end-to-end tests.
+
 If installation is later approved, verify at minimum:
 - All expected tables exist in the intended schemas.
 - Every private table has RLS enabled and forced where specified.
