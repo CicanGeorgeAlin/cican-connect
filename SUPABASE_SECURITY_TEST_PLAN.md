@@ -75,7 +75,7 @@ The second migration adds authenticated server-side functions for submission, re
 | R15 | Anonymous | Read public provider projection | Allowed; only deliberately curated public fields |
 | R16 | Applicant | Inspect public directory after own application submission | No automatic publication; no row appears until a separate reviewed publication process exists |
 
-The repository includes a disposable PostgreSQL 16 integration harness in `supabase/tests/` and `.github/workflows/database-tests.yml`. GitHub Actions run **48916355979** passed on commit `62871f6934717649a75b585c157390abfc1cdd7c`: both migrations applied, and the synthetic suite passed anonymous RPC denial, direct private-schema read denial, cross-applicant withdrawal denial, authorised reviewer decision, non-reviewer denial, no-auto-publication and append-only audit-trigger checks. This is a local PostgreSQL integration test, not a live Supabase test. It does not yet cover every P- or R-series case. A static text check is not an access-control test.
+The repository includes a disposable PostgreSQL 16 integration harness in `supabase/tests/` and `.github/workflows/database-tests.yml`. The initial run **48916355979** passed on commit `62871f6934717649a75b585c157390abfc1cdd7c`. The expanded run **48916684724** passed on commit `3006476099177e64f6635c3b5e6c4657720c1c38`: both migrations applied and the expanded synthetic integration suite passed. This is a local PostgreSQL integration test, not a live Supabase test. It does not validate Supabase Auth/API exposure settings, production secrets, backup/restore or every P-/R-series case. A static text check is not an access-control test.
 
 ## 5. Tests required before a real application endpoint
 
@@ -122,4 +122,4 @@ The expanded `supabase/tests/workflow.sql` adds:
 - Arbitrary review status values are rejected.
 - Anonymous visitors can read the public directory projection but cannot write to it.
 
-These checks run only in the disposable PostgreSQL 16 CI database using synthetic identities. Record them as passed only after the expanded workflow completes successfully.
+These checks run only in the disposable PostgreSQL 16 CI database using synthetic identities. Expanded workflow **48916684724** completed successfully on 12 December 2026. The corresponding Pages deployment **48916685005** also completed successfully. The expanded tests include the six cases listed above; do not describe the entire P01–P18/R01–R16 plan as complete because many listed cases remain design requirements or require the real Supabase environment.
