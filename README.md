@@ -148,3 +148,8 @@ Migration 0009 adds a private provider confirmation record tied to an exact publ
 Migration 0010 adds a narrowly scoped authenticated RPC for the applicant who owns an already approved_limited provider application. It permits edits only to business name, public display name, description and HTTPS website URL on unpublished or paused profiles. The caller must submit the exact current profile version; stale writes are rejected. Material changes increment the version through migration 0009's trigger and add an append-only audit event containing only changed field names and version numbers. Published, suspended and removed profiles cannot use this RPC. It does not approve evidence, alter services or areas, or publish a directory entry.
 
 The PostgreSQL 16 CI workflow now applies migrations 0001–0010 and tests ownership denial, stale-version denial, URL validation, valid owner editing, version increments, audit attribution and no automatic publication. PostgreSQL 16 integration workflow 48976075372 passed on 12 December 2026: all ten migrations applied and the full synthetic suite passed, including ownership denial, stale-version denial, HTTPS validation, valid owner editing, version increment, audit attribution and no automatic publication. GitHub Pages deployment 48976075365 passed static smoke tests and publication. No live Supabase project or provider account is connected.
+
+
+## Controlled Dublin service areas
+
+See [`DUBLIN_SERVICE_AREA_TAXONOMY.md`](DUBLIN_SERVICE_AREA_TAXONOMY.md) and migration [`0011_controlled_dublin_service_areas.sql`](supabase/migrations/0011_controlled_dublin_service_areas.sql). Only four documented local-authority identifiers are accepted; declarations remain pending until independently reviewed.
