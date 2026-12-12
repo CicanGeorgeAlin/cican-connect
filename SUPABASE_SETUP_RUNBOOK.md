@@ -76,6 +76,8 @@ Bootstrap the initial senior_moderator role only through a founder-controlled da
 
 ## 6. Required verification
 
+The repository also includes [read-only post-install SQL checks](supabase/verification/post_install_read_only_checks.sql). These inspect catalog privileges, RLS flags, expected RPC grants, taxonomy counts and the initial public-directory state. They are for use only after an explicitly approved installation and do not replace the live access tests below.
+
 Before connecting any website code:
 1. Confirm anonymous users cannot access private schema or tables.
 2. Confirm authenticated applicants cannot directly read or write private tables.
