@@ -109,6 +109,18 @@ Do not work around a failed security test by granting broad access. Fix the desi
 - Supabase database backups: https://supabase.com/docs/guides/platform/backups
 - Supabase project pausing: https://supabase.com/docs/guides/platform/free-project-pausing
 
+## Backup and recovery check — 12 December 2026
+
+The founder shared the Database Backups page for `cican-connect-dev`. The dashboard states that the Free Plan does not include project backups; scheduled backups require an upgrade. No upgrade or payment action was taken.
+
+Operational consequence:
+- Do not upgrade or enter payment details for this project.
+- No managed backup/point-in-time restore is currently confirmed for this Free project.
+- Keep this project disposable and synthetic-only; do not enter real provider/customer data.
+- Before any future migration run, preserve the exact migration files and commit SHAs in GitHub and apply/test in small, ordered stages.
+- If a migration fails, stop and inspect the error before retrying; do not improvise destructive rollback SQL.
+- For any future non-disposable or real-data environment, establish and test a separate backup/export and restore procedure before migration or launch.
+
 ## Data API exposure check — 12 December 2026
 
 The founder shared a screenshot of the `cican-connect-dev` project's Data API settings. It showed:
