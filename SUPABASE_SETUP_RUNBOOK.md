@@ -59,7 +59,7 @@ The second migration creates authenticated RPCs:
 - suspend_reviewer_role / reinstate_reviewer_role — senior moderators can suspend or reinstate ordinary reviewers with a reason code. Expired roles cannot be reinstated; a fresh time-limited grant is required.
 - assign_reviewer_role now accepts an optional expiry timestamp. Expired or suspended roles cannot triage, declare conflicts, configure independent review, or make decisions.
 
-These functions do not publish provider profiles. No public application UI or frontend connection has been built.
+These functions do not publish provider profiles. No live application UI, provider account flow or frontend/backend connection exists; the repository contains static demonstrations only.
 
 ## 5. Synthetic test identities
 
@@ -77,7 +77,7 @@ Bootstrap the initial senior_moderator role only through a founder-controlled da
 Before connecting any website code:
 1. Confirm anonymous users cannot access private schema or tables.
 2. Confirm authenticated applicants cannot directly read or write private tables.
-3. Confirm only authenticated sessions can execute the three intended RPCs.
+3. Confirm only authenticated sessions can execute the intended narrowly scoped RPCs, and that each function has the expected owner/reviewer authority checks.
 4. Confirm Applicant A cannot withdraw Applicant B's application.
 5. Confirm applicants cannot call reviewer decisions.
 6. Confirm a reviewer cannot review their own application.
