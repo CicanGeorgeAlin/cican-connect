@@ -36,7 +36,7 @@ begin
     v_subject_user_id := new.user_id;
     v_event_type := 'role_assigned';
     v_new_role := new.role;
-    v_actor_id := coalesce(auth.uid(), new.assigned_by);
+    v_actor_id := coalesce(new.assigned_by, auth.uid());
   elsif tg_op = 'UPDATE' then
     v_subject_user_id := new.user_id;
     v_event_type := 'role_updated';
@@ -47,7 +47,7 @@ begin
     v_subject_user_id := old.user_id;
     v_event_type := 'role_revoked';
     v_previous_role := old.role;
-    v_actor_id := auth.uid();
+    v_actor_id := coalesce(old.assigned_by, auth.uid());
   end if;
 
   insert into private.reviewer_role_events (
