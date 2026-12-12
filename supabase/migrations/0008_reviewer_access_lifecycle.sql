@@ -138,7 +138,7 @@ begin
   values (p_subject_user_id,'reviewer',v_actor_id,'active',p_expires_at);
   return 'reviewer_assigned';
 end;
-$;
+$$;
 create or replace function public.revoke_reviewer_role(p_subject_user_id uuid)
 returns text
 language plpgsql
