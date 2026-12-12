@@ -196,7 +196,7 @@ begin
   if found and v_existing.provider_description is not distinct from v_description
     and v_existing.exclusions is not distinct from v_exclusions
     and v_existing.price_type is not distinct from p_price_type
-    and v_existing.price_amount is not distinct from case when p_price_type='quote_required' then null else p_price_amount end
+    and v_existing.price_amount is not distinct from (case when p_price_type='quote_required' then null else p_price_amount end)
     and v_existing.price_unit is not distinct from v_unit
     and v_existing.price_inclusions is not distinct from v_inclusions
     and v_existing.price_exclusions is not distinct from v_price_exclusions
