@@ -323,6 +323,24 @@ def main():
         and "No SQL is run in Supabase" in reviewer_design,
         "reviewer design prevents role inheritance and live backend claims",
     )
+    evidence_catalogue_path = ROOT / "PROVIDER_EVIDENCE_DECISION_CATALOGUE.md"
+    require(evidence_catalogue_path.is_file(), "provider evidence decision catalogue exists")
+    evidence_catalogue = evidence_catalogue_path.read_text(encoding="utf-8")
+    require(
+        all(term in evidence_catalogue for term in [
+            "Decision dimensions must remain separate", "Controlled decision codes",
+            "Controlled public label catalogue", "Template rendering and validation",
+            "Disagreement and escalation protocol", "Mapping to current schema: explicit gap",
+            "Required synthetic tests", "NO-GO for implementation",
+        ]),
+        "evidence catalogue covers separate decisions, labels, template validation, disagreement and schema gap",
+    )
+    require(
+        "No code can set" in evidence_catalogue
+        and "No schema change is made by this document" in evidence_catalogue
+        and "no SQL is run in Supabase" in evidence_catalogue,
+        "evidence catalogue cannot publish or change live database state",
+    )
     test_plan = (ROOT / "SUPABASE_SECURITY_TEST_PLAN.md").read_text(encoding="utf-8")
     require("Synthetic test identities" in test_plan and "Expected result" in test_plan, "security plan defines synthetic role tests and expected outcomes")
     bootstrap_path = ROOT / "supabase" / "tests" / "bootstrap.sql"
