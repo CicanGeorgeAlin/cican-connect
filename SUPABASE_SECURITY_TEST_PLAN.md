@@ -236,3 +236,12 @@ Senior moderators can grant/revoke ordinary reviewer access using authenticated 
 Migration 0006 also changes reviewer-role audit attribution: the audit trigger records auth.uid() rather than trusting the caller-supplied reviewer_roles.assigned_by field. Events record actor_identity_source as authenticated_user or database_owner_session_unattributed. The database session role is recorded separately and must not be interpreted as the human operator identity.
 
 PostgreSQL 16 CI workflow **48972161339** is the current validation attempt for this migration and its expanded test suite. An earlier run exposed two test-fixture sequencing problems (the applicant withdrawal test reused an application that had already been finally approved, and a final refusal test still ran as an ordinary reviewer); both test fixtures were corrected. Do not mark the new hierarchy verified until the corrected run completes successfully. The Pages workflow **48972161357** passed static smoke checks and deployment for the corresponding code commit. This is still a disposable PostgreSQL harness, not a live Supabase test.
+
+
+## 27. Authenticated independent-review configuration and actor provenance
+
+Migration 0007 adds the senior-moderator-only `public.require_independent_application_review` RPC. An ordinary reviewer cannot impose or alter the second-review requirement. The RPC validates the application is still in a reviewable state, requires a concise reason code, and records the authenticated senior moderator through `auth.uid()`. Once the first reviewer has acted, the existing trigger prevents changes to the requirement.
+
+The database trigger now overwrites `configured_by` with `auth.uid()` on configuration changes. A database-owner session without an authenticated JWT therefore records NULL for configured_by and actor_id, with actor_identity_source set to database_owner_session_unattributed. A supplied UUID in configured_by is not accepted as proof of the human actor. The audit event also records the database session role, which is not necessarily a human identity.
+
+The synthetic PostgreSQL suite tests that ordinary reviewers cannot configure the requirement, an authenticated senior moderator can, the event records that moderator as the actor, and a database-owner session cannot forge actor identity by supplying a UUID. The service_role remains unable to read the private control/audit tables. This is still a local PostgreSQL simulation; no live Supabase project is connected.
