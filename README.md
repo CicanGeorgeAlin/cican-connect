@@ -29,7 +29,7 @@ The static homepage introduces the Irish-inspired brand, eight launch service fa
 
 ## Roadmap
 1. Competitor and product research — desk research and product specification documented; deeper browser-level UX audit remains.
-2. Brand, accessibility and UX system — initial responsive homepage committed; formal accessibility testing remains.
+2. Brand, accessibility and UX system — initial responsive homepage committed; small-text contrast adjusted; automated static smoke checks added to deployment; full screen-reader, keyboard and device testing remains.
 3. Searchable Dublin service taxonomy — homepage categories aligned to the eight launch families; client-side service-term matching and common aliases implemented; 13 sample searches passed in a local JavaScript harness; demand validation and real browser/mobile QA remain.
 4. Provider onboarding and evidence workflow — process and minimum-data requirements documented; implementation waits for secure backend and privacy/legal review.
 5. Secure backend, moderation and privacy controls.
@@ -47,7 +47,7 @@ GitHub Pages is enabled and the site is deployed through `.github/workflows/page
 - Public website: https://cicangeorgealin.github.io/cican-connect/
 - Hosting: GitHub Pages (free)
 - Deployment method: GitHub Actions
-- Latest confirmed deployment: 12 December 2026 — workflow completed successfully; Pages configuration, artifact upload and publication all passed. Subsequent content commits trigger the same automated deployment workflow.
+- Latest confirmed deployment: 12 December 2026 — workflow completed successfully; Pages configuration, artifact upload and publication all passed. A dependency-free Python smoke-test suite now runs before each deployment and checks category structure, key links, metadata, structured data, sitemap, favicon and not-found page.
 
 A successful deployment confirms that GitHub accepted and published the Pages artifact. It does not by itself prove every browser/device rendering detail; responsive and accessibility checks remain part of the QA roadmap.
 
