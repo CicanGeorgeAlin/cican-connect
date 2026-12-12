@@ -197,7 +197,7 @@ def main():
     require("Declared conflict of interest; reviewer cannot act on this application" in workflow_tests, "database tests block a conflicted reviewer")
     require("Second independent reviewer required" in workflow_tests and "distinct senior moderator completed final approval" in workflow_tests, "database tests require a different reviewer for flagged approvals")
     require("service role cannot read reviewer conflicts" in workflow_tests and "service role cannot read independent review controls" in workflow_tests and "service role cannot read independent review configuration audit" in workflow_tests, "database tests protect conflict and independent-review controls from service-role access")
-    require("independent review configuration is audited" in workflow_tests and "independent review requirement is locked after first approval" in workflow_tests, "database tests audit and freeze independent review requirements")
+    require("independent-review configuration records authenticated senior moderator" in workflow_tests and "independent review requirement is locked after first approval" in workflow_tests, "database tests audit and freeze independent review requirements")
     require("applicant can withdraw while independent review is pending" in workflow_tests, "database tests preserve applicant withdrawal during second review")
     require("application_review_control_events are append-only" in workflow_tests, "database tests protect independent review configuration audit history")
     require("public.require_independent_application_review" in (ROOT / "supabase" / "migrations" / "0007_independent_review_configuration_rpc.sql").read_text(encoding="utf-8"), "senior moderators configure independent review through an authenticated RPC")
