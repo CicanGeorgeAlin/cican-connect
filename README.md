@@ -77,3 +77,6 @@ The submission prototype accepts only the privacy-notice and provider-terms vers
 
 ## Important
 This is an early prototype, not a live transactional marketplace. It currently has no backend, user accounts, provider database, customer enquiry storage, payments or operational verification workflow. Do not collect sensitive personal information or publish provider verification claims until the relevant legal, consent, security and moderation workflows have been implemented and tested.
+
+
+The least-privilege change is verified: PostgreSQL 16 workflow 48924434410 passed both migrations and the synthetic workflow suite after direct service-role access to private tables and writes to the public directory were removed. Pages workflow 48924437978 also completed successfully. These checks do not replace testing against a real Supabase project.
