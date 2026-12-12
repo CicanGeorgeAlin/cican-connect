@@ -153,6 +153,9 @@ def main():
     editor_services = json.loads(editor_html.split("const services=", 1)[1].split(";const categories", 1)[0])
     editor_service_ids = [item["id"] for item in editor_services]
     require(len(editor_services) == 73 and len(set(editor_service_ids)) == 73, "interactive editor contains 73 unique service identifiers")
+    require(len({item["categoryId"] for item in editor_services}) == 8, "interactive editor covers all eight launch categories")
+    require(all(item["category"] and item["name"] for item in editor_services), "all editor service choices have a category and label")
+    require(all(x in editor_html for x in ['value="quote_required"','value="fixed"','value="from"','value="estimate"']), "editor exposes the four documented pricing types")
     require("fetch(" not in editor_html and "localStorage" not in editor_html and "sessionStorage" not in editor_html, "service editor does not transmit or persist draft data")
     require(all(x in editor_html for x in ["dublin_city","dun_laoghaire_rathdown","fingal","south_dublin"]), "service editor exposes only the four controlled Dublin areas")
     require("quote_required" in editor_html and "price_unit" not in editor_html, "service editor distinguishes quote-required and priced declarations")
