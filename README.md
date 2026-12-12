@@ -73,7 +73,7 @@ A successful deployment confirms that GitHub accepted and published the Pages ar
 
 ## Latest application safeguards
 
-The submission prototype accepts only the privacy-notice and provider-terms version identifiers configured in the private database-owner-managed active-document record. The server-side service role cannot change that record. Synthetic PostgreSQL tests check stale-version rejection and service-role write denial. The actual legal documents and active version identifiers remain unconfigured pending review; this is not a live application endpoint.
+The submission prototype accepts only the privacy-notice and provider-terms version identifiers configured in the private database-owner-managed active-document record. The server-side service role cannot change that record. Synthetic PostgreSQL workflow 48924288063 passed on 12 December 2026, checking stale-version rejection and service-role write denial after both migrations were applied. The actual legal documents and active version identifiers remain unconfigured pending review; this is not a live application endpoint.
 
 ## Important
 This is an early prototype, not a live transactional marketplace. It currently has no backend, user accounts, provider database, customer enquiry storage, payments or operational verification workflow. Do not collect sensitive personal information or publish provider verification claims until the relevant legal, consent, security and moderation workflows have been implemented and tested.
