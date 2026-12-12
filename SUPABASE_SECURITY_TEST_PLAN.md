@@ -266,3 +266,9 @@ Synthetic tests cover a time-limited grant, immediate suspension, denial of appl
 
 
 Migration 0008 validation summary: grant with future expiry passed; suspended reviewer could not review or declare conflicts; senior moderator reinstatement passed; expired reviewer could not review or declare conflicts; suspension, reinstatement and expiry audit events passed; expiry actor attribution was correctly marked unattributed for the database-owner test operation. Full workflow **48973589572** passed.
+
+## 30. Provider-owned profile editing — migration 0010
+
+Migration 0010 adds a version-checked owner RPC for the four allowed profile fields. It requires auth.uid(), derives ownership through the private application relationship, requires application_status=approved_limited, and permits only unpublished/paused profiles. It rejects published, suspended and removed profiles, stale versions, overlong fields and non-HTTPS website URLs. It records only the changed field names and profile versions in the append-only review event log. It does not expose private tables or publish a directory entry.
+
+PostgreSQL 16 integration workflow **48976075372** passed on 12 December 2026. All ten migrations applied and the complete synthetic suite passed. New assertions verified cross-applicant denial, stale-version denial, rejection of non-HTTPS websites, successful owner editing, profile version increment, authenticated actor/changed-field audit metadata and no automatic publication. GitHub Pages deployment **48976075365** passed its static smoke tests and deployment. This remains a disposable CI harness; no live Supabase project, authenticated browser client or real provider data is connected.
