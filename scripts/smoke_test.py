@@ -215,6 +215,22 @@ def main():
         and "publication still requires its own" in publication_policy.lower(),
         "publication policy keeps listing publication separate from application approval and provider confirmation",
     )
+    publication_checklist_path = ROOT / "PROVIDER_PUBLICATION_CHECKLIST.md"
+    require(publication_checklist_path.is_file(), "controlled provider publication checklist exists")
+    publication_checklist = publication_checklist_path.read_text(encoding="utf-8")
+    require(
+        all(term in publication_checklist for term in [
+            "Exact-version rule", "Public projection allowlist", "Final decision record",
+            "Pause, correction, suspension and removal playbook", "Pre-pilot release gate",
+            "Default decision: unpublished.",
+        ]),
+        "publication checklist covers version binding, allowlist, audit, removal and no-go gates",
+    )
+    require(
+        "No publication endpoint or publication RPC exists" in publication_checklist
+        and "migrations remain committed to GitHub only" in publication_checklist,
+        "publication checklist accurately states the non-production implementation boundary",
+    )
     test_plan = (ROOT / "SUPABASE_SECURITY_TEST_PLAN.md").read_text(encoding="utf-8")
     require("Synthetic test identities" in test_plan and "Expected result" in test_plan, "security plan defines synthetic role tests and expected outcomes")
     bootstrap_path = ROOT / "supabase" / "tests" / "bootstrap.sql"
