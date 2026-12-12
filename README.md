@@ -16,7 +16,7 @@ Repository: https://github.com/CicanGeorgeAlin/cican-connect
 - Accessible, mobile-first, lightweight progressive enhancement.
 
 ## Current release
-The static homepage introduces the Irish-inspired brand, eight service families and client-side service-term search. A separate directory preview demonstrates service and Dublin-area selection with an honest empty state; it does not connect to a provider database or return live listings. The category search was syntax-checked and exercised against 13 sample queries, including common aliases. No invented provider profiles or unsupported verification claims are displayed.
+The static homepage introduces the Irish-inspired brand, eight service families and client-side service-term search. The directory preview demonstrates service and Dublin-area selection with an honest empty state. Separate provider profile and application/review previews explain the intended experience; none connects to a provider database, accepts applications or returns live listings. The category search was syntax-checked and exercised against 13 sample queries, including common aliases. No invented provider profiles or unsupported verification claims are displayed.
 
 ## Product documents
 - [Product specification](PRODUCT_SPEC.md) — promise, MVP boundaries, trust model, privacy/legal gates and success measures.
@@ -34,6 +34,7 @@ The static homepage introduces the Irish-inspired brand, eight service families 
 - [First MVP blueprint](MVP_BLUEPRINT.md) — first directory scope, user journeys, architecture boundaries, privacy/security gates and delivery stages.
 - [Directory preview](directory.html) — interactive service and Dublin-area selector with a clearly disclosed no-live-listings state.
 - [Provider profile preview](provider-profile-preview.html) — fictional, visibly labelled demonstration of service scope, pricing, evidence and contact fields.
+- [Provider workflow preview](provider-workflow-preview.html) — non-production walkthrough of provider application requirements, human review, evidence states and pre-launch safeguards.
 - [Competitor research](COMPETITOR_RESEARCH.md) — dated public-source desk review of YourPro, FindPro, OnlineTradesmen.ie, StarOfService and IrishServices.ie.
 - [Visual design system](DESIGN_SYSTEM.md) — midnight/forest foundation with restrained Irish tricolour accents and CICAN lime actions.
 - `robots.txt`, `sitemap.xml` and `favicon.svg` — initial crawler, sitemap and browser identity files.
