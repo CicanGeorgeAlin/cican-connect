@@ -25,6 +25,7 @@ The static homepage introduces the Irish-inspired brand, eight launch service fa
 - [Provider onboarding](PROVIDER_ONBOARDING.md) — free application flow, minimum data, evidence review, moderation and privacy gates.
 - [Competitor research](COMPETITOR_RESEARCH.md) — dated public-source desk review of YourPro, FindPro, OnlineTradesmen.ie, StarOfService and IrishServices.ie.
 - [Visual design system](DESIGN_SYSTEM.md) — midnight/forest foundation with restrained Irish tricolour accents and CICAN lime actions.
+- `robots.txt`, `sitemap.xml` and `favicon.svg` — initial crawler, sitemap and browser identity files.
 
 ## Roadmap
 1. Competitor and product research — desk research and product specification documented; deeper browser-level UX audit remains.
@@ -36,7 +37,7 @@ The static homepage introduces the Irish-inspired brand, eight launch service fa
 7. Reviews with anti-manipulation controls.
 8. Dublin geographic discovery.
 9. PWA installation and offline shell.
-10. SEO, structured data and local landing pages.
+10. SEO foundations — canonical URL, social metadata, Organization/WebSite structured data, favicon, robots.txt and XML sitemap added; Search Console submission, indexing checks and local landing pages remain.
 11. Security, legal and performance testing.
 12. Controlled launch and ongoing monitoring.
 
@@ -46,7 +47,7 @@ GitHub Pages is enabled and the site is deployed through `.github/workflows/page
 - Public website: https://cicangeorgealin.github.io/cican-connect/
 - Hosting: GitHub Pages (free)
 - Deployment method: GitHub Actions
-- Latest confirmed deployment: 12 December 2026 — workflow completed successfully; Pages configuration, artifact upload and publication all passed.
+- Latest confirmed deployment: 12 December 2026 — workflow completed successfully; Pages configuration, artifact upload and publication all passed. Subsequent content commits trigger the same automated deployment workflow.
 
 A successful deployment confirms that GitHub accepted and published the Pages artifact. It does not by itself prove every browser/device rendering detail; responsive and accessibility checks remain part of the QA roadmap.
 
