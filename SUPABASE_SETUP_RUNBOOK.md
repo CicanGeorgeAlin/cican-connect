@@ -46,6 +46,7 @@ The repository contains:
 - supabase/migrations/0009_provider_publication_confirmation.sql
 - supabase/migrations/0010_provider_owned_profile_editing.sql
 - `0011_controlled_dublin_service_areas.sql` — constrains provider area declarations to the four documented Dublin local-authority identifiers.
+- `0012_provider_owned_service_catalogue.sql` — creates 73 controlled service identifiers, catalogue versioning, owner-scoped service and area RPCs, pending-only declarations and private audit events.
 
 They are scaffolds, not a certified migration package. Have the SQL reviewed before execution. Apply them only to the disposable development project after confirming the target project and backup/export approach. Do not run them against a production or unrelated project.
 
@@ -142,3 +143,16 @@ The RPC cannot edit service/evidence/reviewer/publication state and cannot publi
 ### Migration 0010 synthetic validation result
 
 PostgreSQL 16 integration workflow **48976075372** passed on 12 December 2026. All ten migrations applied in order and the full synthetic test suite passed. New profile-editor checks confirmed that another applicant cannot edit the profile, stale versions are rejected, non-HTTPS website values are rejected, the owning applicant can update the allowed fields, the profile version increments, the audit records the authenticated actor and changed field names, and no public directory record is created. GitHub Pages deployment **48976075365** also passed static smoke tests and publication. These are CI results against disposable PostgreSQL and static hosting only, not a live Supabase test or production security approval.
+
+
+## Provider service catalogue (migration 0012)
+
+The controlled launch catalogue is documented in `PROVIDER_SERVICE_CATALOGUE.md`: 73 service identifiers across the eight launch categories. Later-expansion categories are not active. The migration adds a private taxonomy lookup and a foreign key from provider offerings, plus a separate `catalogue_version` on each business profile.
+
+Authenticated owners of an already `approved_limited` application may use two narrowly scoped RPCs:
+- `save_own_service_offering` — declare one controlled service, description, exclusions and price information.
+- `set_own_service_area` — explicitly declare or withdraw one of the four controlled Dublin local-authority areas.
+
+Both require the exact current catalogue version. New or materially changed service declarations are reset to `pending`; area declarations are also `pending`. Providers cannot set approval status, approved scope, reviewer identity or decision time. Numeric price amounts are EUR and require a unit; quote-required entries cannot include an amount or unit. Direct access to the private taxonomy and offering tables remains revoked. No RPC writes to the public directory.
+
+The PostgreSQL 16 synthetic suite must pass the matching run before this scaffold is considered validated. It checks cross-applicant denial, unknown service rejection, invalid quote pricing, pending-only service/area declarations, catalogue version conflicts, withdrawals, private-table isolation and no publication. It is not a live Supabase test or production security approval.
