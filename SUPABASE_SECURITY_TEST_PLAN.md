@@ -172,3 +172,8 @@ PostgreSQL 16 workflow **48924434410** completed successfully on 12 December 202
 ## 18. Server-managed reviewer policy version
 
 Reviewer decisions now compare the supplied policy version with a private, database-owner-managed active review-policy record. The reviewer RPC rejects missing configuration and stale or invented policy identifiers before changing application status or writing the audit event. The disposable PostgreSQL suite seeds a synthetic policy-v1 and verifies a reviewer cannot submit policy-old. This ensures the audit record cannot merely echo an arbitrary version supplied by the caller. The actual moderation policy and active version remain subject to founder approval and operational review.
+
+
+## 19. Reviewer policy version CI result
+
+PostgreSQL 16 workflow **48924575673** completed successfully on 12 December 2026. Both migrations applied and the complete synthetic workflow suite passed, including rejection of a reviewer decision that supplies a stale or invented policy version. The active reviewer-policy version is stored in a private, database-owner-managed record; the decision RPC checks it before changing application status or writing the audit event. Pages workflow **48924575652** also passed all static smoke checks and deployment stages. This remains local CI evidence, not live Supabase validation or approval of the real moderation policy.
