@@ -109,6 +109,15 @@ Do not work around a failed security test by granting broad access. Fix the desi
 - Supabase database backups: https://supabase.com/docs/guides/platform/backups
 - Supabase project pausing: https://supabase.com/docs/guides/platform/free-project-pausing
 
+## Initial table inventory check — 12 December 2026
+
+The founder shared the Database Tables page for `cican-connect-dev`, with schema selector set to `public`. It showed:
+- `public` schema: 0 tables created.
+- The dashboard offered an optional trigger to automatically enable Row Level Security on new tables; it had not been configured in the screenshot.
+- This is evidence only about the visible `public` schema at that time. It does not establish that every schema is empty.
+
+Do not create tables manually. The migration package should create the intended schema and explicitly configure RLS/privileges. Before applying it, complete a full migration/security review and confirm the intended private-schema posture. Consider the dashboard's automatic-RLS trigger only after checking its compatibility with the migrations; do not enable it blindly.
+
 ## Backup and recovery check — 12 December 2026
 
 The founder shared the Database Backups page for `cican-connect-dev`. The dashboard states that the Free Plan does not include project backups; scheduled backups require an upgrade. No upgrade or payment action was taken.
