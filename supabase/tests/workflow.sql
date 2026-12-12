@@ -145,7 +145,7 @@ END $$;
 RESET ROLE;
 
 -- A reviewer role is provisioned out-of-band by the database owner.
-INSERT INTO private.reviewer_roles(user_id,role)
+INSERT INTO private.reviewer_roles(user_id,role,assigned_by)
 VALUES ('00000000-0000-4000-8000-000000000003','reviewer','00000000-0000-4000-8000-000000000004');
 
 -- Assignment creates a private audit event with subject, role and session context.
