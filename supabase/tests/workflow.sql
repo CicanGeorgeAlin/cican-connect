@@ -1310,3 +1310,142 @@ BEGIN
   END IF;
   RAISE NOTICE 'PASS: valid Dublin area is recorded as pending, not approved';
 END $$;
+
+
+-- Owner-managed service catalogue: controlled service IDs, version checks and pending-only declarations.
+SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000002';
+SET ROLE authenticated;
+DO $$
+BEGIN
+  BEGIN
+    PERFORM public.save_own_service_offering(
+      (SELECT business_id FROM test_business_ids),1,'domestic_cleaning',
+      'Not my profile',null,'quote_required',null,null,null,null
+    );
+    RAISE EXCEPTION 'FAIL: another applicant edited this service catalogue';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM='Provider profile not found' THEN
+      RAISE NOTICE 'PASS: cross-applicant service catalogue edit denied';
+    ELSE RAISE; END IF;
+  END;
+END $$;
+RESET ROLE;
+
+SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000001';
+SET ROLE authenticated;
+DO $$
+BEGIN
+  BEGIN
+    PERFORM public.save_own_service_offering(
+      (SELECT business_id FROM test_business_ids),1,'not_a_real_service',
+      'Description',null,'quote_required',null,null,null,null
+    );
+    RAISE EXCEPTION 'FAIL: unregistered service taxonomy ID accepted';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM='Service is not in the active service taxonomy' THEN
+      RAISE NOTICE 'PASS: unregistered service taxonomy ID rejected';
+    ELSE RAISE; END IF;
+  END;
+  BEGIN
+    PERFORM public.save_own_service_offering(
+      (SELECT business_id FROM test_business_ids),1,'domestic_cleaning',
+      'Description',null,'quote_required',25,'per visit',null,null
+    );
+    RAISE EXCEPTION 'FAIL: quote-required price accepted an amount';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM='Quote-required pricing must not include an amount or price unit' THEN
+      RAISE NOTICE 'PASS: quote-required pricing rejects amount and unit';
+    ELSE RAISE; END IF;
+  END;
+END $$;
+SELECT public.save_own_service_offering(
+  (SELECT business_id FROM test_business_ids),1,'domestic_cleaning',
+  'Routine home cleaning by appointment.','Heavy restoration excluded.',
+  'from',75,'per visit','Standard cleaning products and labour.','Materials beyond standard supplies excluded.'
+);
+RESET ROLE;
+
+DO $$
+DECLARE v_status text; v_version integer; v_amount numeric; v_actor uuid; v_audit_status text;
+BEGIN
+  SELECT approval_status,price_amount INTO v_status,v_amount
+  FROM private.service_offerings
+  WHERE business_id=(SELECT business_id FROM test_business_ids)
+    AND taxonomy_service_id='domestic_cleaning';
+  SELECT catalogue_version INTO v_version FROM private.business_profiles
+  WHERE id=(SELECT business_id FROM test_business_ids);
+  SELECT actor_id,metadata_minimised->>'approval_status' INTO v_actor,v_audit_status
+  FROM private.review_events
+  WHERE entity_type='service_offering'
+    AND entity_id=(SELECT id FROM private.service_offerings
+      WHERE business_id=(SELECT business_id FROM test_business_ids)
+        AND taxonomy_service_id='domestic_cleaning')
+    AND event_type='provider_service_offering_submitted';
+  IF v_status<>'pending' OR v_amount<>75 OR v_version<>2
+     OR v_actor<>'00000000-0000-4000-8000-000000000001'
+     OR v_audit_status<>'pending' THEN
+    RAISE EXCEPTION 'FAIL: service declaration, price, version or audit is incorrect';
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.provider_directory
+    WHERE display_name='Synthetic Demo Cleaning Updated') THEN
+    RAISE EXCEPTION 'FAIL: service declaration auto-published a directory entry';
+  END IF;
+  RAISE NOTICE 'PASS: owner service declaration is private, pending, EUR-priced and audited';
+END $$;
+
+SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000001';
+SET ROLE authenticated;
+SELECT public.set_own_service_area(
+  (SELECT business_id FROM test_business_ids),2,'dublin_city',true
+);
+RESET ROLE;
+
+DO $$
+DECLARE v_status text; v_version integer;
+BEGIN
+  SELECT approval_status INTO v_status FROM private.service_areas
+  WHERE business_id=(SELECT business_id FROM test_business_ids) AND area_id='dublin_city';
+  SELECT catalogue_version INTO v_version FROM private.business_profiles
+  WHERE id=(SELECT business_id FROM test_business_ids);
+  IF v_status<>'pending' OR v_version<>3 THEN
+    RAISE EXCEPTION 'FAIL: owner service-area declaration was not pending/versioned';
+  END IF;
+  RAISE NOTICE 'PASS: explicit Dublin area declaration remains pending and increments catalogue version';
+END $$;
+
+SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000001';
+SET ROLE authenticated;
+SELECT public.set_own_service_area(
+  (SELECT business_id FROM test_business_ids),3,'dublin_city',false
+);
+DO $$
+BEGIN
+  BEGIN
+    PERFORM public.set_own_service_area(
+      (SELECT business_id FROM test_business_ids),3,'fingal',true
+    );
+    RAISE EXCEPTION 'FAIL: stale catalogue version accepted for area edit';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM='Catalogue version has changed; reload before editing' THEN
+      RAISE NOTICE 'PASS: stale catalogue version rejected for area edit';
+    ELSE RAISE; END IF;
+  END;
+END $$;
+RESET ROLE;
+
+DO $$
+DECLARE v_status text; v_version integer; v_event_count integer;
+BEGIN
+  SELECT approval_status INTO v_status FROM private.service_areas
+  WHERE business_id=(SELECT business_id FROM test_business_ids) AND area_id='dublin_city';
+  SELECT catalogue_version INTO v_version FROM private.business_profiles
+  WHERE id=(SELECT business_id FROM test_business_ids);
+  SELECT count(*) INTO v_event_count FROM private.review_events
+  WHERE entity_type='service_area'
+    AND event_type in ('provider_service_area_declared','provider_service_area_withdrawn');
+  IF v_status<>'withdrawn' OR v_version<>4 OR v_event_count<>2 THEN
+    RAISE EXCEPTION 'FAIL: area withdrawal, catalogue version or audit history incorrect';
+  END IF;
+  RAISE NOTICE 'PASS: service-area withdrawal is retained and audited';
+END $$;
+RESET request.jwt.claim.sub;
