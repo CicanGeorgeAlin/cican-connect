@@ -28,6 +28,7 @@ The static homepage introduces the Irish-inspired brand, eight launch service fa
 - [Provider acquisition plan](PROVIDER_ACQUISITION_PLAN.md) — free-first founding-provider proposition, opt-in Dublin recruitment channels, interview plan and pilot scorecard.
 - [Founding-provider invitation](FOUNDING_PROVIDER_INVITATION.md) — plain-English, no-pressure explanation of the proposed initial pilot.
 - [Provider research log](PROVIDER_RESEARCH_LOG.md) — non-identifying conversation notes and aggregate learning template.
+- [First provider conversation guide](PROVIDER_CONVERSATION_GUIDE.md) — respectful 15–20 minute interview script and founder review process.
 - [Competitor research](COMPETITOR_RESEARCH.md) — dated public-source desk review of YourPro, FindPro, OnlineTradesmen.ie, StarOfService and IrishServices.ie.
 - [Visual design system](DESIGN_SYSTEM.md) — midnight/forest foundation with restrained Irish tricolour accents and CICAN lime actions.
 - `robots.txt`, `sitemap.xml` and `favicon.svg` — initial crawler, sitemap and browser identity files.
