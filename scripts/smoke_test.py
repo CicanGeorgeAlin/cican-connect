@@ -361,6 +361,24 @@ def main():
         and "No SQL is run in Supabase" in governance,
         "policy governance prevents self-approval, retroactive auto-approval and live publication",
     )
+    complaints_path = ROOT / "COMPLAINTS_CORRECTIONS_AND_PROVIDER_APPEALS.md"
+    require(complaints_path.is_file(), "complaints, corrections and provider appeals design exists")
+    complaints = complaints_path.read_text(encoding="utf-8")
+    require(
+        all(term in complaints for term in [
+            "Separate case types", "Triage and priority", "Immediate restriction and preservation",
+            "Provider correction workflow", "Provider appeal workflow", "Privacy, security and retention",
+            "Audit record and metrics", "Required synthetic tests",
+        ]),
+        "complaint design covers separate routes, triage, appeals, privacy and audit",
+    )
+    require(
+        "A precautionary pause is not a final finding of wrongdoing" in complaints
+        and "Original decision-maker cannot be sole appeal reviewer" in complaints
+        and "No case outcome directly writes the public directory" in complaints
+        and "NO-GO for live complaint intake or provider appeals" in complaints,
+        "complaint safeguards preserve fairness, independent appeals and no-live-intake boundary",
+    )
     test_plan = (ROOT / "SUPABASE_SECURITY_TEST_PLAN.md").read_text(encoding="utf-8")
     require("Synthetic test identities" in test_plan and "Expected result" in test_plan, "security plan defines synthetic role tests and expected outcomes")
     bootstrap_path = ROOT / "supabase" / "tests" / "bootstrap.sql"
