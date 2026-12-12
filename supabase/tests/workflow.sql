@@ -332,12 +332,19 @@ BEGIN
 END $$;
 RESET ROLE;
 
+SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000001';
+SET ROLE authenticated;
+INSERT INTO test_application_ids
+SELECT 'moderator-final', public.submit_provider_application(
+  'Synthetic Moderator Decision Case','sole_trader','Owner','moderator-final@example.invalid','privacy-v1','terms-v1',true,true,true);
+RESET ROLE;
+
 SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000004';
 SET ROLE authenticated;
 DO $$
 DECLARE v_id uuid; v_status text;
 BEGIN
-  SELECT application_id INTO v_id FROM test_application_ids WHERE kind='a';
+  SELECT application_id INTO v_id FROM test_application_ids WHERE kind='moderator-final';
   v_status := public.review_provider_application(v_id,'approved_limited','moderator_approval','policy-v1');
   IF v_status <> 'approved_limited' THEN RAISE EXCEPTION 'FAIL: senior moderator final approval failed'; END IF;
   RAISE NOTICE 'PASS: senior moderator can make final application decision';
