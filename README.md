@@ -16,7 +16,7 @@ Repository: https://github.com/CicanGeorgeAlin/cican-connect
 - Accessible, mobile-first, lightweight progressive enhancement.
 
 ## Current release
-The initial static homepage introduces the brand, eight service families, trust principles and a client-side category search. It intentionally does not display invented provider profiles or claim checks that have not occurred.
+The static homepage introduces the Irish-inspired brand, eight launch service families, trust principles and client-side service-term search. The category search was syntax-checked and exercised against 13 sample queries, including common aliases. It intentionally does not display invented provider profiles or claim checks that have not occurred.
 
 ## Product documents
 - [Product specification](PRODUCT_SPEC.md) — promise, MVP boundaries, trust model, privacy/legal gates and success measures.
@@ -27,7 +27,7 @@ The initial static homepage introduces the brand, eight service families, trust 
 ## Roadmap
 1. Competitor and product research — desk research and product specification documented; deeper browser-level UX audit remains.
 2. Brand, accessibility and UX system — initial responsive homepage committed; formal accessibility testing remains.
-3. Searchable Dublin service taxonomy — homepage categories aligned to the eight launch families; client-side service-term matching and common aliases implemented; demand validation and browser/mobile QA remain.
+3. Searchable Dublin service taxonomy — homepage categories aligned to the eight launch families; client-side service-term matching and common aliases implemented; 13 sample searches passed in a local JavaScript harness; demand validation and real browser/mobile QA remain.
 4. Provider onboarding and evidence workflow.
 5. Secure backend, moderation and privacy controls.
 6. Customer enquiries and provider responses.
