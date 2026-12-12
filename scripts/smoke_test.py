@@ -152,6 +152,7 @@ def main():
     require("price_type text check (price_type in ('fixed','from','estimate','quote_required'))" in schema_sql, "service offerings use explicit price types")
     require("price_currency text not null default 'EUR'" in schema_sql and "price_unit text" in schema_sql, "service pricing declares EUR and a unit")
     require("privacy_notice_acknowledged_at timestamptz" in schema_sql and "provider_terms_accepted_at timestamptz" in schema_sql, "application schema records notice acknowledgement and provider terms acceptance")
+    require("application stores notice/terms versions and acknowledgement timestamps" in workflow_tests, "database integration tests verify acknowledgement timestamps and notice/terms versions are persisted")
     require("grant all on table private.review_events to service_role" not in schema_sql, "service role cannot update or delete audit events through table grants")
     require("SUPABASE_SECURITY_TEST_PLAN.md" in (ROOT / "README.md").read_text(encoding="utf-8"), "README indexes the Supabase security test plan")
     require("SUPABASE_SETUP_RUNBOOK.md" in (ROOT / "README.md").read_text(encoding="utf-8"), "README indexes the Supabase setup runbook")
