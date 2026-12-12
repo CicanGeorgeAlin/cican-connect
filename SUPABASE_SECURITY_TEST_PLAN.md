@@ -111,3 +111,15 @@ Do not solve these gaps by exposing private tables or placing a service-role key
 
 No real provider applications, evidence uploads or customer enquiries until every required test above has a recorded pass, the operational privacy/legal review is complete, a monitored contact and complaint route exists, and the founder explicitly approves the live collection stage.
 \n\n## 8. Local PostgreSQL CI harness\n\nFiles: `supabase/tests/bootstrap.sql`, `supabase/tests/workflow.sql`, and `.github/workflows/database-tests.yml`. The workflow starts a disposable PostgreSQL 16 service, creates synthetic `anon`, `authenticated` and `service_role` roles plus a minimal `auth.uid()` stub, applies migrations 0001 and 0002, and runs a limited integration suite. The database is ephemeral and contains no real people or provider data. Passing this suite validates migration execution and the specific tested paths against PostgreSQL; it does not validate Supabase Auth, Supabase API exposure settings, production secrets, backup/restore, or all security-plan cases. The Pages workflow remains separate; deployment workflow **48916355892** also passed for the same commit.\n
+
+## 9. Expanded local integration cases
+
+The expanded `supabase/tests/workflow.sql` adds:
+- Applicant may withdraw their own reviewable application.
+- Submission is rejected when accuracy confirmation is false.
+- Submission is rejected when the privacy notice version is missing.
+- Reviewer cannot review an application submitted by the same account.
+- Arbitrary review status values are rejected.
+- Anonymous visitors can read the public directory projection but cannot write to it.
+
+These checks run only in the disposable PostgreSQL 16 CI database using synthetic identities. Record them as passed only after the expanded workflow completes successfully.
