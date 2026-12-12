@@ -1196,3 +1196,87 @@ BEGIN
   RAISE NOTICE 'PASS: confirmation history retained and no public profile auto-published';
 END $$;
 RESET request.jwt.claim.sub;
+
+-- Provider-owned profile editing is version-checked, private and never publication.
+SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000002';
+SET ROLE authenticated;
+DO $$
+BEGIN
+  BEGIN
+    PERFORM public.update_own_provider_profile(
+      (SELECT business_id FROM test_business_ids),2,
+      'Unauthorised Name','Unauthorised Display','No permission','https://example.invalid'
+    );
+    RAISE EXCEPTION 'FAIL: a different applicant edited this profile';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM = 'Provider profile not found' THEN
+      RAISE NOTICE 'PASS: another applicant cannot edit the provider profile';
+    ELSE RAISE; END IF;
+  END;
+END $$;
+RESET ROLE;
+
+SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000001';
+SET ROLE authenticated;
+DO $$
+BEGIN
+  BEGIN
+    PERFORM public.update_own_provider_profile(
+      (SELECT business_id FROM test_business_ids),1,
+      'Synthetic Demo Cleaning','Synthetic Demo Cleaning Updated',
+      'Updated synthetic profile','https://example.invalid'
+    );
+    RAISE EXCEPTION 'FAIL: stale profile version was accepted for editing';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM = 'Profile version has changed; reload before editing' THEN
+      RAISE NOTICE 'PASS: stale profile version rejected for editing';
+    ELSE RAISE; END IF;
+  END;
+  BEGIN
+    PERFORM public.update_own_provider_profile(
+      (SELECT business_id FROM test_business_ids),2,
+      'Synthetic Demo Cleaning','Synthetic Demo Cleaning Updated',
+      'Updated synthetic profile','javascript:alert(1)'
+    );
+    RAISE EXCEPTION 'FAIL: non-HTTPS website was accepted';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM = 'Website must be a valid HTTPS URL' THEN
+      RAISE NOTICE 'PASS: non-HTTPS website rejected';
+    ELSE RAISE; END IF;
+  END;
+END $$;
+
+SELECT public.update_own_provider_profile(
+  (SELECT business_id FROM test_business_ids),2,
+  'Synthetic Demo Cleaning','Synthetic Demo Cleaning Updated',
+  'Updated synthetic profile','https://example.invalid'
+);
+RESET ROLE;
+
+DO $$
+DECLARE v_version integer; v_actor uuid; v_fields jsonb;
+BEGIN
+  SELECT profile_version INTO v_version FROM private.business_profiles
+  WHERE id=(SELECT business_id FROM test_business_ids);
+  IF v_version <> 3 THEN
+    RAISE EXCEPTION 'FAIL: provider edit did not increment profile version';
+  END IF;
+  SELECT actor_id,metadata_minimised->'changed_fields'
+    INTO v_actor,v_fields
+  FROM private.review_events
+  WHERE entity_type='business_profile'
+    AND entity_id=(SELECT business_id FROM test_business_ids)
+    AND event_type='provider_profile_updated';
+  IF v_actor <> '00000000-0000-4000-8000-000000000001'
+     OR v_fields IS NULL OR NOT (v_fields ? 'description') THEN
+    RAISE EXCEPTION 'FAIL: provider edit audit event missing actor or changed field names';
+  END IF;
+  IF EXISTS (
+    SELECT 1 FROM public.provider_directory
+    WHERE display_name='Synthetic Demo Cleaning Updated'
+  ) THEN
+    RAISE EXCEPTION 'FAIL: private profile edit unexpectedly published a directory record';
+  END IF;
+  RAISE NOTICE 'PASS: provider can edit own unpublished profile; version and audit updated; no publication occurred';
+END $$;
+RESET request.jwt.claim.sub;
