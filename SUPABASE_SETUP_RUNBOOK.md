@@ -113,3 +113,8 @@ Do not work around a failed security test by granting broad access. Fix the desi
 - Test users: none created.
 - Real provider applications: not accepted.
 - Public provider listings: none.
+
+
+## Reviewer access lifecycle
+
+Migration 0008 is included in the disposable PostgreSQL 16 CI sequence. A reviewer grant may include a future expiry timestamp. Senior moderators can suspend/reinstate ordinary reviewers with a reason code. All reviewer actions check that the role is active and not expired. An expired role must be granted afresh rather than reinstated. Role status/expiry changes are included in the private audit history. The latest synthetic validation is PostgreSQL workflow 48973589572 (passed) and Pages deployment 48973589561 (passed), 12 December 2026. Do not treat these as live Supabase production tests.
