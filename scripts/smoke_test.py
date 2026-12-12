@@ -285,6 +285,26 @@ def main():
         and "No live data, collection, upload, publication or Supabase SQL execution" in evidence_rules,
         "evidence decision rules preserve the no-live-collection and no-publication boundary",
     )
+    evidence_workflow_path = ROOT / "PROVIDER_EVIDENCE_REVIEW_WORKFLOW_DESIGN.md"
+    require(evidence_workflow_path.is_file(), "provider evidence review workflow design exists")
+    evidence_workflow = evidence_workflow_path.read_text(encoding="utf-8")
+    require(
+        all(term in evidence_workflow for term in [
+            "Existing schema facts and limitations", "Evidence claim lifecycle",
+            "Reviewer workbench", "Check procedure and evidence record",
+            "Two-person review and escalation", "Audit and change history",
+            "Decision effects", "Synthetic test plan",
+            "Current decision: NO-GO for implementation",
+        ]),
+        "evidence review design covers lifecycle, source checks, reviewer independence, audit and tests",
+    )
+    require(
+        "No evidence-review RPC" in evidence_workflow
+        and "No evidence file upload/storage/scanning workflow exists" in evidence_workflow
+        and "No evidence outcome can set a provider profile to published" in evidence_workflow
+        and "no SQL is run in Supabase" in evidence_workflow,
+        "evidence review design retains no-live-collection and no-publication boundary",
+    )
     test_plan = (ROOT / "SUPABASE_SECURITY_TEST_PLAN.md").read_text(encoding="utf-8")
     require("Synthetic test identities" in test_plan and "Expected result" in test_plan, "security plan defines synthetic role tests and expected outcomes")
     bootstrap_path = ROOT / "supabase" / "tests" / "bootstrap.sql"
