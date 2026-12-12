@@ -67,5 +67,7 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/0008_reviewer_access_lifecycle.sql
       - name: Apply provider publication confirmation migration
         run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/0009_provider_publication_confirmation.sql
+      - name: Apply provider-owned profile editing migration
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/0010_provider_owned_profile_editing.sql
       - name: Run synthetic role, workflow and affirmative acceptance integration tests
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/workflow.sql
