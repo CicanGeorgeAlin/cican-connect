@@ -213,7 +213,7 @@ SELECT public.assign_reviewer_role('00000000-0000-4000-8000-000000000003');
 SELECT public.assign_reviewer_role('00000000-0000-4000-8000-000000000005');
 RESET ROLE;
 
-DO $
+DO $$
 DECLARE v_count integer; v_actor uuid; v_source text; v_session text;
 BEGIN
   SELECT count(*) INTO v_count FROM private.reviewer_role_events
@@ -236,7 +236,7 @@ SET ROLE authenticated;
 SELECT public.assign_reviewer_role('00000000-0000-4000-8000-000000000007',now()+interval '30 days');
 RESET ROLE;
 
-DO $
+DO $$
 DECLARE v_expiry timestamptz; v_status text;
 BEGIN
   SELECT expires_at,access_status INTO v_expiry,v_status
@@ -255,7 +255,7 @@ RESET ROLE;
 
 SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000003';
 SET ROLE authenticated;
-DO $
+DO $$
 DECLARE v_id uuid;
 BEGIN
   SELECT application_id INTO v_id FROM test_application_ids WHERE kind='a';
@@ -284,7 +284,7 @@ SET ROLE authenticated;
 SELECT public.reinstate_reviewer_role('00000000-0000-4000-8000-000000000003','review_pause_resolved');
 RESET ROLE;
 
-DO $
+DO $$
 DECLARE v_status text; v_events integer;
 BEGIN
   SELECT access_status INTO v_status FROM private.reviewer_roles
@@ -304,7 +304,7 @@ WHERE user_id='00000000-0000-4000-8000-000000000007';
 
 SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000007';
 SET ROLE authenticated;
-DO $
+DO $$
 DECLARE v_id uuid;
 BEGIN
   SELECT application_id INTO v_id FROM test_application_ids WHERE kind='a';
@@ -327,7 +327,7 @@ BEGIN
 END $;
 RESET ROLE;
 
-DO $
+DO $$
 DECLARE v_actor uuid; v_source text; v_previous timestamptz; v_next timestamptz;
 BEGIN
   SELECT actor_id,actor_identity_source,previous_expires_at,new_expires_at
