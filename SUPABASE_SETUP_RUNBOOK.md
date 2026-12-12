@@ -56,7 +56,7 @@ After the founder has reviewed the project settings, create test users with rese
 
 Use fictional business names and fake contact information only. Do not use a real person's email address or phone number for these test records.
 
-Create reviewer roles only through a founder-controlled administrative SQL session after confirming the intended test user's immutable Auth UUID. Never expose a role-assignment function to applicants or public browser users. Record who assigned the role and why.
+Bootstrap the initial senior_moderator role only through a founder-controlled database-owner session after confirming the intended test user's immutable Auth UUID. The owner-session audit will honestly record this as unattributed unless a separate authenticated operator identity is available; do not treat a supplied assigned_by value as proof of the human operator. Once a senior moderator exists, that account can grant/revoke ordinary reviewer access through the authenticated assign_reviewer_role and revoke_reviewer_role RPCs. These functions cannot create, promote, revoke or self-modify a senior_moderator. Never expose private role tables to browser clients.
 
 ## 6. Required verification
 
