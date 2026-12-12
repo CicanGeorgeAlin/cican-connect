@@ -29,7 +29,7 @@ RESET ROLE;
 
 -- Even the server service role cannot change the active legal-document versions.
 SET ROLE service_role;
-DO $
+DO $$
 BEGIN
   BEGIN
     UPDATE private.active_application_documents
@@ -39,13 +39,13 @@ BEGIN
   EXCEPTION WHEN insufficient_privilege THEN
     RAISE NOTICE 'PASS: service role cannot alter active document versions';
   END;
-END $;
+END $$;
 RESET ROLE;
 
 -- A browser cannot submit using an old or invented document version.
 SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000001';
 SET ROLE authenticated;
-DO $
+DO $$
 BEGIN
   BEGIN
     PERFORM public.submit_provider_application(
@@ -59,7 +59,7 @@ BEGIN
       RAISE;
     END IF;
   END;
-END $;
+END $$;
 RESET ROLE;
 
 -- Applicant A can submit through the authenticated RPC.
