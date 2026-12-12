@@ -149,6 +149,8 @@ def main():
     require("enable row level security" in schema_sql and "force row level security" in schema_sql, "private tables enforce row-level security")
     require("grant select on table public.provider_directory to anon, authenticated" in schema_sql, "browser roles can read only the public directory projection")
     require("grant select, insert on table private.review_events to service_role" in schema_sql, "audit events are append-only for service role")
+    require("price_type text check (price_type in ('fixed','from','estimate','quote_required'))" in schema_sql, "service offerings use explicit price types")
+    require("price_currency text not null default 'EUR'" in schema_sql and "price_unit text" in schema_sql, "service pricing declares EUR and a unit")
     require("grant all on table private.review_events to service_role" not in schema_sql, "service role cannot update or delete audit events through table grants")
     require("SUPABASE_SECURITY_TEST_PLAN.md" in (ROOT / "README.md").read_text(encoding="utf-8"), "README indexes the Supabase security test plan")
     test_plan = (ROOT / "SUPABASE_SECURITY_TEST_PLAN.md").read_text(encoding="utf-8")
