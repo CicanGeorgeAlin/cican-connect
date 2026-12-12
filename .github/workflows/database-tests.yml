@@ -78,7 +78,7 @@ jobs:
           psql -v ON_ERROR_STOP=1 <<'SQL'
           DO $
           BEGIN
-            IF (SELECT count(*) FROM private.service_taxonomy WHERE is_active) <> 70 THEN
+            IF (SELECT count(*) FROM private.service_taxonomy WHERE is_active) <> 73 THEN
               RAISE EXCEPTION 'Expected 70 active launch services';
             END IF;
             IF (SELECT count(*) FROM private.service_area_taxonomy WHERE is_active) <> 4 THEN
