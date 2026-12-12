@@ -46,13 +46,51 @@ cross join lateral (
     ('service_role'::name, 'SELECT'),
     ('service_role'::name, 'INSERT'),
     ('service_role'::name, 'UPDATE'),
-    ('service_role'::name, 'DELETE')
+    ('service_role'::name, 'DELETE'),
+    ('anon'::name, 'TRUNCATE'),
+    ('anon'::name, 'REFERENCES'),
+    ('anon'::name, 'TRIGGER'),
+    ('authenticated'::name, 'TRUNCATE'),
+    ('authenticated'::name, 'REFERENCES'),
+    ('authenticated'::name, 'TRIGGER'),
+    ('service_role'::name, 'TRUNCATE'),
+    ('service_role'::name, 'REFERENCES'),
+    ('service_role'::name, 'TRIGGER')
 ) as p(role_name, privilege)
 join pg_roles r on r.rolname = p.role_name
 where n.nspname = 'private'
   and c.relkind in ('r','p')
   and has_table_privilege(r.oid, c.oid, p.privilege)
 order by c.relname, r.rolname, p.privilege;
+
+-- 3b) No direct privileges on private sequences. Expected result: zero rows.
+select
+  c.relname as sequence_name,
+  r.rolname as grantee,
+  p.privilege
+from pg_class c
+join pg_namespace n on n.oid = c.relnamespace
+cross join lateral (
+  values
+    ('anon'::name, 'USAGE'),
+    ('anon'::name, 'SELECT'),
+    ('anon'::name, 'UPDATE'),
+    ('authenticated'::name, 'USAGE'),
+    ('authenticated'::name, 'SELECT'),
+    ('authenticated'::name, 'UPDATE'),
+    ('service_role'::name, 'USAGE'),
+    ('service_role'::name, 'SELECT'),
+    ('service_role'::name, 'UPDATE')
+) as p(role_name, privilege)
+join pg_roles r on r.rolname = p.role_name
+where n.nspname = 'private'
+  and c.relkind = 'S'
+  and has_sequence_privilege(r.oid, c.oid, p.privilege)
+order by c.relname, r.rolname, p.privilege;
+
+-- 3c) The obsolete one-argument reviewer assignment RPC must not exist.
+select to_regprocedure('public.assign_reviewer_role(uuid)') is null
+  as obsolete_assignment_overload_absent;
 
 -- 4) Confirm the controlled registries contain exactly 73 active services
 -- and four active Dublin local-authority areas.
