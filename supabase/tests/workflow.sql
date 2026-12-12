@@ -7,6 +7,10 @@ INSERT INTO auth.users(id,email) VALUES
  ('00000000-0000-4000-8000-000000000003','reviewer@example.invalid')
 ON CONFLICT DO NOTHING;
 
+-- Test-only active versions are seeded by the database owner, never by browser roles.
+INSERT INTO private.active_application_documents(config_key,privacy_notice_version,provider_terms_version)
+VALUES ('active','privacy-v1','terms-v1');
+
 CREATE TEMP TABLE test_application_ids (kind text PRIMARY KEY, application_id uuid NOT NULL);
 GRANT SELECT, INSERT ON test_application_ids TO authenticated;
 
@@ -21,6 +25,26 @@ BEGIN
     RAISE NOTICE 'PASS: anonymous submission execute denied';
   END;
 END $$;
+RESET ROLE;
+
+-- A browser cannot submit using an old or invented document version.
+SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000001';
+SET ROLE authenticated;
+DO $
+BEGIN
+  BEGIN
+    PERFORM public.submit_provider_application(
+      'Synthetic Wrong Version','sole_trader','Owner','wrong@example.invalid','privacy-old','terms-v1',true,true,true
+    );
+    RAISE EXCEPTION 'FAIL: submission accepted a non-current privacy notice version';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM = 'Privacy notice or provider terms version is not current' THEN
+      RAISE NOTICE 'PASS: non-current document version rejected';
+    ELSE
+      RAISE;
+    END IF;
+  END;
+END $;
 RESET ROLE;
 
 -- Applicant A can submit through the authenticated RPC.
