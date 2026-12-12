@@ -299,6 +299,7 @@ BEGIN
 END $$;
 
 -- Expired roles remain in the audit history but no longer authorise actions.
+RESET request.jwt.claim.sub;
 UPDATE private.reviewer_roles SET expires_at=now()-interval '1 minute'
 WHERE user_id='00000000-0000-4000-8000-000000000007';
 
