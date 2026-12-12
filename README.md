@@ -23,6 +23,7 @@ The static homepage introduces the Irish-inspired brand, eight launch service fa
 - [Dublin service taxonomy](SERVICE_TAXONOMY.md) — categories, subcategories, risk gates and supply-acquisition priorities.
 - [Search taxonomy](SEARCH_TAXONOMY.md) — customer search terms, common aliases and current prototype search limits.
 - [Provider onboarding](PROVIDER_ONBOARDING.md) — free application flow, minimum data, evidence review, moderation and privacy gates.
+- [Provider data model](PROVIDER_DATA_MODEL.md) — database-neutral schema, public/private boundaries, access controls, evidence lifecycle and pre-launch security tests.
 - [Competitor research](COMPETITOR_RESEARCH.md) — dated public-source desk review of YourPro, FindPro, OnlineTradesmen.ie, StarOfService and IrishServices.ie.
 - [Visual design system](DESIGN_SYSTEM.md) — midnight/forest foundation with restrained Irish tricolour accents and CICAN lime actions.
 - `robots.txt`, `sitemap.xml` and `favicon.svg` — initial crawler, sitemap and browser identity files.
