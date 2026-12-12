@@ -100,6 +100,20 @@ def main():
     require(SITE_URL in locations, "XML sitemap contains the canonical homepage")
     require((ROOT / "favicon.svg").is_file(), "favicon asset exists")
     require((ROOT / "404.html").is_file(), "branded not-found page exists")
+
+    directory_path = ROOT / "directory.html"
+    require(directory_path.is_file(), "directory preview page exists")
+    directory_html = directory_path.read_text(encoding="utf-8")
+    directory_parser = SiteParser()
+    directory_parser.feed(directory_html)
+    directory_canonical = next((x.get("href") for x in directory_parser.links if x.get("rel") == "canonical"), None)
+    require(directory_canonical == SITE_URL + "directory.html", "directory preview canonical URL is correct")
+    require("directoryForm" in directory_parser.forms, "directory preview has an interactive filter form")
+    require('id="service"' in directory_html and 'id="area"' in directory_html, "directory preview has service and Dublin area selectors")
+    require("No approved listings published yet." in directory_html, "directory preview explains the empty state honestly")
+    require("does not send or store your search" in directory_html, "directory preview discloses local-only search behaviour")
+    require('href="directory.html"' in html, "homepage links to the directory preview")
+    require("directory.html" in locations, "XML sitemap includes the directory preview")
     print("CICAN CONNECT static release smoke checks passed.")
 
 if __name__ == "__main__":
