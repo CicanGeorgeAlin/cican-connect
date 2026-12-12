@@ -289,7 +289,7 @@ begin
     raise exception 'Catalogue version has changed; reload before editing';
   end if;
   select area_type into v_area_type from private.service_area_taxonomy
-  where area_id=p_area_id and is_active;
+  where area_id=p_area_id and (is_active or not p_is_served);
   if not found then raise exception 'Service area is not in the active area taxonomy'; end if;
 
   select * into v_existing from private.service_areas
