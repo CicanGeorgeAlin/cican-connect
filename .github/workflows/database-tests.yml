@@ -59,5 +59,7 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/0004_independent_review_controls.sql
       - name: Apply independent review audit migration
         run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/0005_independent_review_audit.sql
+      - name: Apply reviewer authority hierarchy migration
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/0006_reviewer_authority_hierarchy.sql
       - name: Run synthetic role, workflow and affirmative acceptance integration tests
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/workflow.sql
