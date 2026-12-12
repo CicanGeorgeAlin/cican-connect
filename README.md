@@ -41,7 +41,8 @@ The static homepage introduces the Irish-inspired brand, eight service families 
 - [Supabase setup runbook](SUPABASE_SETUP_RUNBOOK.md) — founder-controlled setup steps, synthetic accounts, security checks and stop conditions.
 - [Supabase security test plan](SUPABASE_SECURITY_TEST_PLAN.md) — synthetic-role allow/deny tests, local PostgreSQL CI harness and explicit launch blockers.
 - [Provider publication safeguards](PROVIDER_PUBLICATION_POLICY.md) — version-specific provider approval, independent review, public-field allowlist, correction/removal and publication test gates.
-- [PostgreSQL test bootstrap](supabase/tests/bootstrap.sql) and [workflow integration tests](supabase/tests/workflow.sql) — ephemeral database setup and synthetic access-control checks.\n- [Database integration workflow](.github/workflows/database-tests.yml) — applies both migrations to disposable PostgreSQL 16 on relevant changes.
+- [PostgreSQL test bootstrap](supabase/tests/bootstrap.sql) and [workflow integration tests](supabase/tests/workflow.sql) — ephemeral database setup and synthetic access-control checks.
+- [Database integration workflow](.github/workflows/database-tests.yml) — applies both migrations to disposable PostgreSQL 16 on relevant changes.
 - [Competitor research](COMPETITOR_RESEARCH.md) — dated public-source desk review of YourPro, FindPro, OnlineTradesmen.ie, StarOfService and IrishServices.ie.
 - [Visual design system](DESIGN_SYSTEM.md) — midnight/forest foundation with restrained Irish tricolour accents and CICAN lime actions.
 - `robots.txt`, `sitemap.xml` and `favicon.svg` — initial crawler, sitemap and browser identity files.
