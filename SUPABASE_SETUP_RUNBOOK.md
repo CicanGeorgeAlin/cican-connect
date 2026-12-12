@@ -1,0 +1,105 @@
+# CICAN CONNECT — Supabase Prototype Setup Runbook
+
+**Status:** Preparation guide only. No Supabase project has been created or connected.
+**Use:** A disposable development project with fictional test accounts and synthetic data only.
+
+## 1. Before creating a project
+
+Do not create a backend project until the founder is ready to own the account and its recovery/security settings. Use a founder-controlled email address and a unique password stored in a password manager. Enable MFA on the Supabase account. Never send credentials, project secrets or recovery codes in ChatGPT.
+
+This runbook does not authorise real provider applications, evidence uploads, customer enquiries or production data.
+
+## 2. Create a disposable Free project
+
+1. Open https://supabase.com and create/sign in to the founder-owned account.
+2. Create a new project for CICAN CONNECT development.
+3. Select the Free plan only. Do not enter payment details or upgrade.
+4. Use a strong, unique database password and store it privately.
+5. Choose the closest available EU region if offered, then record the selected region for later transfer/privacy assessment.
+6. Name the project clearly as a development/synthetic-data project, not production.
+7. Do not add any real provider, customer or staff personal information.
+
+Supabase pricing, available regions, quotas and account requirements can change. Recheck the official plan page before proceeding: https://supabase.com/pricing.
+
+## 3. Configure API exposure conservatively
+
+In the Supabase dashboard, inspect API settings before running migrations:
+- Keep the exposed schemas list to the minimum required. The private schema must not be exposed through the Data API.
+- Do not expose private application, reviewer, evidence or audit tables.
+- The intended public read surface is only public.provider_directory.
+- Do not create broad grants or permissive policies to make a frontend demo work.
+- Do not place the service_role or secret key in GitHub Pages, browser JavaScript, repository files, screenshots or chat.
+
+The SQL migrations include explicit role grants and RLS settings, but project-level API exposure settings must also be checked.
+
+## 4. Review migrations before execution
+
+The repository contains:
+- supabase/migrations/0001_private_provider_schema.sql
+- supabase/migrations/0002_application_workflow_rpcs.sql
+
+They are scaffolds, not a certified migration package. Have the SQL reviewed before execution. Apply them only to the disposable development project after confirming the target project and backup/export approach. Do not run them against a production or unrelated project.
+
+The second migration creates authenticated RPCs:
+- submit_provider_application — stores an application privately.
+- review_provider_application — checks the server-managed reviewer role and prevents self-review.
+- withdraw_provider_application — lets an applicant withdraw only their own reviewable application.
+
+These functions do not publish provider profiles. No public application UI or frontend connection has been built.
+
+## 5. Synthetic test identities
+
+After the founder has reviewed the project settings, create test users with reserved example addresses such as:
+- applicant-a@example.test
+- applicant-b@example.test
+- reviewer@example.test
+
+Use fictional business names and fake contact information only. Do not use a real person's email address or phone number for these test records.
+
+Create reviewer roles only through a founder-controlled administrative SQL session after confirming the intended test user's immutable Auth UUID. Never expose a role-assignment function to applicants or public browser users. Record who assigned the role and why.
+
+## 6. Required verification
+
+Before connecting any website code:
+1. Confirm anonymous users cannot access private schema or tables.
+2. Confirm authenticated applicants cannot directly read or write private tables.
+3. Confirm only authenticated sessions can execute the three intended RPCs.
+4. Confirm Applicant A cannot withdraw Applicant B's application.
+5. Confirm applicants cannot call reviewer decisions.
+6. Confirm a reviewer cannot review their own application.
+7. Confirm a reviewer can change only allowed statuses and must provide a reason/policy version.
+8. Confirm audit events cannot be updated or deleted.
+9. Confirm an application submission does not create a public directory record.
+10. Confirm no secret key appears in the browser or repository.
+
+Record each test result, date, project environment and tester in a separate non-sensitive test log. A static GitHub Actions smoke test is not a substitute for these live access-control tests.
+
+## 7. Stop conditions
+
+Stop without upgrading or entering real data if:
+- Supabase asks for payment details or a paid plan to proceed;
+- the intended EU region is unavailable and data-location review is incomplete;
+- a private schema/table is exposed to browser roles;
+- a secret key appears in client code or repository history;
+- any cross-account access test succeeds unexpectedly;
+- no reliable export/restore process can be demonstrated;
+- the project pauses or reaches a free quota limit.
+
+Do not work around a failed security test by granting broad access. Fix the design first.
+
+## 8. Official references
+
+- Supabase pricing: https://supabase.com/pricing
+- Supabase API security: https://supabase.com/docs/guides/api/securing-your-api
+- Supabase Row Level Security: https://supabase.com/docs/guides/database/postgres/row-level-security
+- Supabase database backups: https://supabase.com/docs/guides/platform/backups
+- Supabase project pausing: https://supabase.com/docs/guides/platform/free-project-pausing
+
+## 9. Current state
+
+- Account: not connected.
+- Project: not created.
+- Migrations: committed to GitHub only; not executed.
+- Test users: none created.
+- Real provider applications: not accepted.
+- Public provider listings: none.
