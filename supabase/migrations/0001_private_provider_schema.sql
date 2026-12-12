@@ -131,9 +131,16 @@ begin
     execute format('alter table private.%I enable row level security', t);
     execute format('alter table private.%I force row level security', t);
     execute format('revoke all on table private.%I from public, anon, authenticated', t);
-    execute format('grant all on table private.%I to service_role', t);
+    if t = 'review_events' then
+      -- Audit records are append-only for application/service roles.
+      execute 'grant select, insert on table private.review_events to service_role';
+    else
+      execute format('grant all on table private.%I to service_role', t);
+    end if;
   end loop;
-end $$;
+end $;
+
+grant usage, select on sequence private.review_events_id_seq to service_role;
 
 -- Public projection contains only provider-approved display fields.
 -- Never copy applicant contacts, evidence files, reviewer notes or case data here.
