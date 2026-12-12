@@ -193,6 +193,34 @@ def main():
     require("independent review required" in rpc_sql.lower(), "review RPC prevents self-review")
     require("review_events are append-only" in rpc_sql, "audit mutation trigger is present")
     require("provider_directory" not in rpc_sql, "application workflow RPCs do not publish public profiles")
+
+    # Provider-owned confirmation, profile editing and catalogue RPCs must never
+    # write to the public projection. Publication remains a separate future
+    # moderator-controlled workflow with its own gates and tests.
+    provider_migrations = [
+        ROOT / "supabase" / "migrations" / f"{n:04d}_" for n in range(9, 13)
+    ]
+    provider_migration_sql = []
+    for prefix in provider_migrations:
+        matches = list(prefix.parent.glob(prefix.name + "*.sql"))
+        require(len(matches) == 1, f"exactly one migration exists for {prefix.name}")
+        provider_migration_sql.append(matches[0].read_text(encoding="utf-8"))
+    require(
+        all("provider_directory" not in sql.lower() for sql in provider_migration_sql),
+        "provider confirmation, profile editing and service catalogue migrations cannot write or reference the public directory",
+    )
+    require(
+        "provider confirmation unexpectedly published a directory record" in workflow_tests
+        and "private profile edit unexpectedly published a directory record" in workflow_tests
+        and "service declaration auto-published a directory entry" in workflow_tests,
+        "database regression tests prove provider confirmation, profile edits and service declarations remain unpublished",
+    )
+    publication_policy = (ROOT / "PROVIDER_PUBLICATION_POLICY.md").read_text(encoding="utf-8")
+    require(
+        "No publication endpoint exists" in publication_policy
+        and "publication still requires its own" in publication_policy.lower(),
+        "publication policy keeps listing publication separate from application approval and provider confirmation",
+    )
     test_plan = (ROOT / "SUPABASE_SECURITY_TEST_PLAN.md").read_text(encoding="utf-8")
     require("Synthetic test identities" in test_plan and "Expected result" in test_plan, "security plan defines synthetic role tests and expected outcomes")
     bootstrap_path = ROOT / "supabase" / "tests" / "bootstrap.sql"
