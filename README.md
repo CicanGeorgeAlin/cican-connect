@@ -54,6 +54,7 @@ The static homepage introduces the Irish-inspired brand, eight service families 
 - [Supabase security test plan](SUPABASE_SECURITY_TEST_PLAN.md) — synthetic-role allow/deny tests, local PostgreSQL CI harness and explicit launch blockers.
 - [Provider publication safeguards](PROVIDER_PUBLICATION_POLICY.md) — version-specific provider approval, independent review, public-field allowlist, correction/removal and publication test gates.
 - [Controlled publication checklist](PROVIDER_PUBLICATION_CHECKLIST.md) — gate-by-gate review record, exact-version sign-off, public projection allowlist, pause/removal playbook and pre-pilot no-go conditions; operational design only.
+- [Provider publication transaction design](PROVIDER_PUBLICATION_TRANSACTION_DESIGN.md) — proposed moderator-controlled atomic publication, package-version binding, independent review, public-field allowlist, lifecycle controls and required regression tests; design only, no publication code.
 - [PostgreSQL test bootstrap](supabase/tests/bootstrap.sql) and [workflow integration tests](supabase/tests/workflow.sql) — ephemeral database setup and synthetic access-control checks.
 - [Database integration workflow](.github/workflows/database-tests.yml) — applies all twelve migrations to disposable PostgreSQL 16 on relevant changes.
 - [Competitor research](COMPETITOR_RESEARCH.md) — dated public-source desk review of YourPro, FindPro, OnlineTradesmen.ie, StarOfService and IrishServices.ie.
