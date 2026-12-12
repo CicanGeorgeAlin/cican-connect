@@ -341,6 +341,26 @@ def main():
         and "no SQL is run in Supabase" in evidence_catalogue,
         "evidence catalogue cannot publish or change live database state",
     )
+    governance_path = ROOT / "EVIDENCE_POLICY_GOVERNANCE_DESIGN.md"
+    require(governance_path.is_file(), "evidence policy governance design exists")
+    governance = governance_path.read_text(encoding="utf-8")
+    require(
+        all(term in governance for term in [
+            "Policy objects and version boundaries", "Roles and separation of duties",
+            "Change classification", "Change request and approval record",
+            "Impact analysis when a policy changes", "Transition rules for existing decisions",
+            "Emergency changes and urgent suppression", "Publication, change log and public communication",
+            "Required governance tests",
+        ]),
+        "policy governance covers versioning, independent approvals, impact analysis and emergency response",
+    )
+    require(
+        "Proposer cannot solely approve own material proposal" in governance
+        and "No automatic bulk approval is permitted" in governance
+        and "No policy operation can publish a profile" in governance
+        and "No SQL is run in Supabase" in governance,
+        "policy governance prevents self-approval, retroactive auto-approval and live publication",
+    )
     test_plan = (ROOT / "SUPABASE_SECURITY_TEST_PLAN.md").read_text(encoding="utf-8")
     require("Synthetic test identities" in test_plan and "Expected result" in test_plan, "security plan defines synthetic role tests and expected outcomes")
     bootstrap_path = ROOT / "supabase" / "tests" / "bootstrap.sql"
