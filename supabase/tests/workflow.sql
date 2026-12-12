@@ -228,4 +228,85 @@ BEGIN
 END $$;
 RESET ROLE;
 
+
+-- Authenticated users also cannot write to the curated public projection.
+SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000002';
+SET ROLE authenticated;
+DO $
+BEGIN
+  BEGIN
+    INSERT INTO public.provider_directory(public_slug,display_name,provider_publication_confirmed_at)
+    VALUES ('synthetic-auth-forbidden','Must Not Publish',now());
+    RAISE EXCEPTION 'FAIL: authenticated visitor wrote to public directory';
+  EXCEPTION WHEN insufficient_privilege THEN
+    RAISE NOTICE 'PASS: authenticated visitor cannot write public directory';
+  END;
+END $;
+RESET ROLE;
+
+-- Create Applicant B's own application, then make a final reviewer decision.
+SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000002';
+SET ROLE authenticated;
+INSERT INTO test_application_ids
+SELECT 'b', public.submit_provider_application(
+  'Synthetic Applicant B Business','sole_trader','Owner','b@example.invalid','privacy-v1','terms-v1',true
+);
+RESET ROLE;
+
+SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000003';
+SET ROLE authenticated;
+DO $
+DECLARE v_id uuid; v_status text;
+BEGIN
+  SELECT application_id INTO v_id FROM test_application_ids WHERE kind='b';
+  v_status := public.review_provider_application(v_id,'declined','synthetic_decline','policy-v1');
+  IF v_status <> 'declined' THEN RAISE EXCEPTION 'FAIL: final decision was not recorded'; END IF;
+  BEGIN
+    PERFORM public.review_provider_application(v_id,'needs_information','attempt_reopen','policy-v1');
+    RAISE EXCEPTION 'FAIL: final application decision was reopened';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM = 'Application is not in a reviewable state' THEN
+      RAISE NOTICE 'PASS: final application decision cannot be reopened';
+    ELSE
+      RAISE;
+    END IF;
+  END;
+END $;
+RESET ROLE;
+
+-- An applicant cannot withdraw after a final decision.
+SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000002';
+SET ROLE authenticated;
+DO $
+DECLARE v_id uuid;
+BEGIN
+  SELECT application_id INTO v_id FROM test_application_ids WHERE kind='b';
+  BEGIN
+    PERFORM public.withdraw_provider_application(v_id);
+    RAISE EXCEPTION 'FAIL: applicant withdrew after final decision';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM = 'Application cannot be withdrawn in its current state' THEN
+      RAISE NOTICE 'PASS: withdrawal after final decision denied';
+    ELSE
+      RAISE;
+    END IF;
+  END;
+END $;
+RESET ROLE;
+
+-- Audit history rejects DELETE as well as UPDATE.
+DO $
+BEGIN
+  BEGIN
+    DELETE FROM private.review_events;
+    RAISE EXCEPTION 'FAIL: audit deletion unexpectedly succeeded';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM = 'review_events are append-only' THEN
+      RAISE NOTICE 'PASS: audit delete trigger rejects mutation';
+    ELSE
+      RAISE;
+    END IF;
+  END;
+END $;
+
 SELECT 'CICAN CONNECT PostgreSQL integration checks passed.' AS result;
