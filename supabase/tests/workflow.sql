@@ -15,7 +15,7 @@ SET ROLE anon;
 DO $$
 BEGIN
   BEGIN
-    PERFORM public.submit_provider_application('Demo','sole_trader','Owner','anon@example.invalid','privacy-v1','terms-v1',true);
+    PERFORM public.submit_provider_application('Demo','sole_trader','Owner','anon@example.invalid','privacy-v1','terms-v1', true, true, true);
     RAISE EXCEPTION 'FAIL: anonymous submission unexpectedly succeeded';
   EXCEPTION WHEN insufficient_privilege THEN
     RAISE NOTICE 'PASS: anonymous submission execute denied';
@@ -28,8 +28,7 @@ SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000001';
 SET ROLE authenticated;
 INSERT INTO test_application_ids
 SELECT 'a', public.submit_provider_application(
-  'Synthetic Demo Cleaning','sole_trader','Owner','a@example.invalid','privacy-v1','terms-v1',true
-);
+  'Synthetic Demo Cleaning','sole_trader','Owner','a@example.invalid','privacy-v1','terms-v1', true, true, true);
 DO $$
 BEGIN
   BEGIN
@@ -143,8 +142,7 @@ DO $$
 BEGIN
   BEGIN
     PERFORM public.submit_provider_application(
-      'Invalid Synthetic Business','sole_trader','Owner','b@example.invalid','privacy-v1','terms-v1',false
-    );
+      'Invalid Synthetic Business','sole_trader','Owner','b@example.invalid','privacy-v1','terms-v1', true, true, false);
     RAISE EXCEPTION 'FAIL: submission without accuracy confirmation succeeded';
   EXCEPTION WHEN raise_exception THEN
     IF SQLERRM = 'Accuracy and authority confirmation is required' THEN
@@ -155,8 +153,7 @@ BEGIN
   END;
   BEGIN
     PERFORM public.submit_provider_application(
-      'Invalid Synthetic Business','sole_trader','Owner','b@example.invalid','','terms-v1',true
-    );
+      'Invalid Synthetic Business','sole_trader','Owner','b@example.invalid','','terms-v1', true, true, true);
     RAISE EXCEPTION 'FAIL: submission without privacy version succeeded';
   EXCEPTION WHEN raise_exception THEN
     IF SQLERRM = 'Current privacy notice and provider terms versions are required' THEN
@@ -168,13 +165,36 @@ BEGIN
 END $$;
 RESET ROLE;
 
+  BEGIN
+    PERFORM public.submit_provider_application(
+      'Invalid Synthetic Business','sole_trader','Owner','b@example.invalid','privacy-v1','terms-v1',false,true,true
+    );
+    RAISE EXCEPTION 'FAIL: submission without privacy notice acknowledgement succeeded';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM = 'Privacy notice acknowledgement is required' THEN
+      RAISE NOTICE 'PASS: submission without privacy notice acknowledgement denied';
+    ELSE
+      RAISE;
+    END IF;
+  END;
+  BEGIN
+    PERFORM public.submit_provider_application(
+      'Invalid Synthetic Business','sole_trader','Owner','b@example.invalid','privacy-v1','terms-v1',true,false,true
+    );
+    RAISE EXCEPTION 'FAIL: submission without provider terms acceptance succeeded';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM = 'Provider terms acceptance is required' THEN
+      RAISE NOTICE 'PASS: submission without provider terms acceptance denied';
+    ELSE
+      RAISE;
+    END IF;
+  END;
 -- The reviewer cannot review an application submitted by the same account.
 SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000003';
 SET ROLE authenticated;
 INSERT INTO test_application_ids
 SELECT 'reviewer-own', public.submit_provider_application(
-  'Synthetic Reviewer-Owned Business','sole_trader','Owner','reviewer@example.invalid','privacy-v1','terms-v1',true
-);
+  'Synthetic Reviewer-Owned Business','sole_trader','Owner','reviewer@example.invalid','privacy-v1','terms-v1', true, true, true);
 DO $$
 DECLARE v_id uuid;
 BEGIN
@@ -249,8 +269,7 @@ SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000002';
 SET ROLE authenticated;
 INSERT INTO test_application_ids
 SELECT 'b', public.submit_provider_application(
-  'Synthetic Applicant B Business','sole_trader','Owner','b@example.invalid','privacy-v1','terms-v1',true
-);
+  'Synthetic Applicant B Business','sole_trader','Owner','b@example.invalid','privacy-v1','terms-v1', true, true, true);
 RESET ROLE;
 
 SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000003';
