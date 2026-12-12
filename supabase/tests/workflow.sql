@@ -1395,6 +1395,19 @@ END $$;
 
 SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000001';
 SET ROLE authenticated;
+DO $
+BEGIN
+  BEGIN
+    PERFORM public.set_own_service_area(
+      (SELECT business_id FROM test_business_ids),2,'made_up_area',true
+    );
+    RAISE EXCEPTION 'FAIL: unregistered service area accepted through owner RPC';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM='Service area is not in the active area taxonomy' THEN
+      RAISE NOTICE 'PASS: owner RPC rejects unregistered service area';
+    ELSE RAISE; END IF;
+  END;
+END $;
 SELECT public.set_own_service_area(
   (SELECT business_id FROM test_business_ids),2,'fingal',true
 );
@@ -1413,6 +1426,7 @@ BEGIN
   RAISE NOTICE 'PASS: explicit Dublin area declaration remains pending and increments catalogue version';
 END $$;
 
+UPDATE private.service_area_taxonomy SET is_active=false WHERE area_id='fingal';
 SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000001';
 SET ROLE authenticated;
 SELECT public.set_own_service_area(
