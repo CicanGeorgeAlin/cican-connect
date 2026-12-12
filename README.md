@@ -37,6 +37,7 @@ The static homepage introduces the Irish-inspired brand, eight service families 
 - [Provider workflow preview](provider-workflow-preview.html) — non-production walkthrough of provider application requirements, human review, evidence states and pre-launch safeguards.
 - [Backend decision](BACKEND_DECISION.md) — provisional zero-cost backend comparison, Supabase prototype choice, security boundaries and release gates.
 - [Supabase prototype schema](supabase/migrations/0001_private_provider_schema.sql) — private-first SQL scaffold; no browser access to application data and no live account connected.
+- [Application workflow RPC migration](supabase/migrations/0002_application_workflow_rpcs.sql) — authenticated submission, reviewer decision and applicant withdrawal functions; prototype only, not deployed to a Supabase project.
 - [Supabase security test plan](SUPABASE_SECURITY_TEST_PLAN.md) — synthetic-role allow/deny tests and explicit launch blockers.
 - [Competitor research](COMPETITOR_RESEARCH.md) — dated public-source desk review of YourPro, FindPro, OnlineTradesmen.ie, StarOfService and IrishServices.ie.
 - [Visual design system](DESIGN_SYSTEM.md) — midnight/forest foundation with restrained Irish tricolour accents and CICAN lime actions.
