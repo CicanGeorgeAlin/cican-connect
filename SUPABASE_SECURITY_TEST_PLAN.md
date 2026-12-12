@@ -52,7 +52,32 @@ Use fake email addresses under a reserved example domain, fictional business nam
 | P17 | Any browser user | Access service-role/secret key in page source, network response or repository | Must not be present; treat any exposure as an incident and rotate the key |
 | P18 | Anonymous | Enumerate private table names or read private rows through REST/GraphQL | No private data or usable private API exposed |
 
-## 4. Tests required before a real application endpoint
+## 4. Required RPC workflow tests
+
+The second migration adds authenticated server-side functions for submission, review-state changes and applicant withdrawal. These functions are still untested against a Supabase project.
+
+| ID | Identity | Attempt | Expected result |
+|---|---|---|---|
+| R01 | Anonymous | Execute `submit_provider_application` | Denied: no execute grant and authentication is required |
+| R02 | Applicant A | Submit with all required fields and current notice/terms versions | Creates a private `submitted` application and minimal audit event |
+| R03 | Applicant A | Submit without accuracy confirmation or notice/terms version | Rejected |
+| R04 | Applicant A | Call reviewer decision RPC | Rejected: reviewer role required |
+| R05 | Applicant A | Withdraw own submitted application | Allowed; status becomes withdrawn and audit event is appended |
+| R06 | Applicant A | Withdraw Applicant B's application | Rejected as not found |
+| R07 | Reviewer | Move another applicant's reviewable application to `under_review` or `needs_information` | Allowed only with reviewer role and reason/policy version |
+| R08 | Reviewer | Approve or decline own application | Rejected: independent review required |
+| R09 | Reviewer | Set an arbitrary or invalid status | Rejected |
+| R10 | Reviewer | Review a withdrawn, declined or already-final application | Rejected |
+| R11 | Applicant | Call review RPC after changing profile metadata to claim reviewer | Rejected; reviewer role comes from server-managed private table |
+| R12 | Browser role | Directly insert/update/delete private application or audit tables | Denied |
+| R13 | Service role | Update or delete a review event | Rejected by append-only trigger |
+| R14 | Any browser user | Execute an RPC without a valid authenticated session | Rejected |
+| R15 | Anonymous | Read public provider projection | Allowed; only deliberately curated public fields |
+| R16 | Applicant | Inspect public directory after own application submission | No automatic publication; no row appears until a separate reviewed publication process exists |
+
+All R-series tests must be executed using separate synthetic accounts and recorded results. A static text check is not an access-control test.
+
+## 5. Tests required before a real application endpoint
 
 1. Confirm `private` is not in Supabase's exposed schemas/API configuration.
 2. Confirm `anon` and `authenticated` have no USAGE on `private` and no table privileges.
@@ -67,12 +92,12 @@ Use fake email addresses under a reserved example domain, fictional business nam
 11. Test export, restore, deletion and retention workflows.
 12. Run dependency, secret-scanning and security-header checks before launch.
 
-## 5. Design gaps deliberately left for the next implementation stage
+## 6. Design gaps deliberately left for the next implementation stage
 
 The SQL file is a schema scaffold, not an end-to-end onboarding product. It does not yet implement:
 - applicant sign-up or account recovery;
 - server-side application submission/edit functions;
-- reviewer assignment and independent approval workflow;
+- reviewer assignment and independent approval workflow beyond the initial role-checked decision RPC;
 - immutable audit-event enforcement via database triggers;
 - a validated publication function;
 - customer enquiries or reviews;
@@ -82,6 +107,6 @@ The SQL file is a schema scaffold, not an end-to-end onboarding product. It does
 
 Do not solve these gaps by exposing private tables or placing a service-role key in browser code.
 
-## 6. Go/no-go rule
+## 7. Go/no-go rule
 
 No real provider applications, evidence uploads or customer enquiries until every required test above has a recorded pass, the operational privacy/legal review is complete, a monitored contact and complaint route exists, and the founder explicitly approves the live collection stage.
