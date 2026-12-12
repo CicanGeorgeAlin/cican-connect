@@ -141,6 +141,18 @@ def main():
     require("before accepting real applications" in workflow_html, "provider workflow lists launch safeguards")
     require("provider-workflow-preview.html" in directory_html, "directory preview links to provider workflow example")
     require(SITE_URL + "provider-workflow-preview.html" in locations, "XML sitemap includes the provider workflow preview")
+    schema_path = ROOT / "supabase" / "migrations" / "0001_private_provider_schema.sql"
+    require(schema_path.is_file(), "Supabase prototype schema exists")
+    schema_sql = schema_path.read_text(encoding="utf-8")
+    require("create schema if not exists private" in schema_sql, "private application schema is separated")
+    require("revoke all on schema private from public, anon, authenticated" in schema_sql, "browser roles cannot access private schema")
+    require("enable row level security" in schema_sql and "force row level security" in schema_sql, "private tables enforce row-level security")
+    require("grant select on table public.provider_directory to anon, authenticated" in schema_sql, "browser roles can read only the public directory projection")
+    require("grant select, insert on table private.review_events to service_role" in schema_sql, "audit events are append-only for service role")
+    require("grant all on table private.review_events to service_role" not in schema_sql, "service role cannot update or delete audit events through table grants")
+    require("SUPABASE_SECURITY_TEST_PLAN.md" in (ROOT / "README.md").read_text(encoding="utf-8"), "README indexes the Supabase security test plan")
+    test_plan = (ROOT / "SUPABASE_SECURITY_TEST_PLAN.md").read_text(encoding="utf-8")
+    require("Synthetic test identities" in test_plan and "Expected result" in test_plan, "security plan defines synthetic role tests and expected outcomes")
     print("CICAN CONNECT static release smoke checks passed.")
 
 if __name__ == "__main__":
