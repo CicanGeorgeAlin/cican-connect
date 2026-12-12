@@ -69,5 +69,7 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/0009_provider_publication_confirmation.sql
       - name: Apply provider-owned profile editing migration
         run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/0010_provider_owned_profile_editing.sql
+      - name: Apply controlled Dublin service-area taxonomy migration
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/0011_controlled_dublin_service_areas.sql
       - name: Run synthetic role, workflow and affirmative acceptance integration tests
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/workflow.sql
