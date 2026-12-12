@@ -74,6 +74,17 @@ jobs:
       - name: Apply provider-owned service catalogue migration
         run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/0012_provider_owned_service_catalogue.sql
       - name: Verify controlled launch taxonomy registry counts
-        run: psql -v ON_ERROR_STOP=1 -c "DO \\$\\$ BEGIN IF (SELECT count(*) FROM private.service_taxonomy WHERE is_active) <> 70 THEN RAISE EXCEPTION 'Expected 70 active launch services'; END IF; IF (SELECT count(*) FROM private.service_area_taxonomy WHERE is_active) <> 4 THEN RAISE EXCEPTION 'Expected four active Dublin areas'; END IF; END \\$\\$;"
+        run: |
+          psql -v ON_ERROR_STOP=1 <<'SQL'
+          DO $
+          BEGIN
+            IF (SELECT count(*) FROM private.service_taxonomy WHERE is_active) <> 70 THEN
+              RAISE EXCEPTION 'Expected 70 active launch services';
+            END IF;
+            IF (SELECT count(*) FROM private.service_area_taxonomy WHERE is_active) <> 4 THEN
+              RAISE EXCEPTION 'Expected four active Dublin areas';
+            END IF;
+          END $;
+          SQL
       - name: Run synthetic role, workflow and affirmative acceptance integration tests
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/workflow.sql
