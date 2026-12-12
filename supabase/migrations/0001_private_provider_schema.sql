@@ -7,8 +7,7 @@
 begin;
 
 create schema if not exists private;
-revoke all on schema private from public, anon, authenticated;
-grant usage on schema private to service_role;
+revoke all on schema private from public, anon, authenticated, service_role;
 
 create table if not exists private.reviewer_roles (
   user_id uuid primary key references auth.users(id) on delete cascade,
@@ -151,20 +150,13 @@ begin
   ] loop
     execute format('alter table private.%I enable row level security', t);
     execute format('alter table private.%I force row level security', t);
-    execute format('revoke all on table private.%I from public, anon, authenticated', t);
-    if t = 'review_events' then
-      -- Audit records are append-only for application/service roles.
-      execute 'grant select, insert on table private.review_events to service_role';
-    elsif t = 'active_application_documents' then
-      -- Only the database owner may activate a new legal-document version.
-      execute 'revoke all on table private.active_application_documents from service_role';
-    else
-      execute format('grant all on table private.%I to service_role', t);
-    end if;
+    -- No browser or service role receives direct access to private records.
+    -- Reviewed SECURITY DEFINER workflows execute as the database owner.
+    execute format('revoke all on table private.%I from public, anon, authenticated, service_role', t);
   end loop;
 end $$;
 
-grant usage, select on sequence private.review_events_id_seq to service_role;
+revoke all on sequence private.review_events_id_seq from public, anon, authenticated, service_role;
 
 -- Public projection contains only provider-approved display fields.
 -- Never copy applicant contacts, evidence files, reviewer notes or case data here.
@@ -190,7 +182,8 @@ alter table public.provider_directory enable row level security;
 alter table public.provider_directory force row level security;
 revoke all on table public.provider_directory from public, anon, authenticated;
 grant select on table public.provider_directory to anon, authenticated;
-grant all on table public.provider_directory to service_role;
+revoke all on table public.provider_directory from service_role;
+grant select on table public.provider_directory to service_role;
 drop policy if exists provider_directory_public_read on public.provider_directory;
 create policy provider_directory_public_read
   on public.provider_directory
