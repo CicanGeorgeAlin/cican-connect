@@ -46,7 +46,6 @@ The repository contains:
 - supabase/migrations/0009_provider_publication_confirmation.sql
 - supabase/migrations/0010_provider_owned_profile_editing.sql
 - `0011_controlled_dublin_service_areas.sql` — constrains provider area declarations to the four documented Dublin local-authority identifiers.
-- `0012_provider_owned_service_catalogue.sql` — creates the controlled 73-service registry, catalogue versioning, and owner-scoped service/area declaration RPCs.
 - `0012_provider_owned_service_catalogue.sql` — creates 73 controlled service identifiers, catalogue versioning, owner-scoped service and area RPCs, pending-only declarations and private audit events.
 
 They are scaffolds, not a certified migration package. Have the SQL reviewed before execution. Apply them only to the disposable development project after confirming the target project and backup/export approach. Do not run them against a production or unrelated project.
@@ -156,4 +155,4 @@ Authenticated owners of an already `approved_limited` application may use two na
 
 Both require the exact current catalogue version. New or materially changed service declarations are reset to `pending`; area declarations are also `pending`. Providers cannot set approval status, approved scope, reviewer identity or decision time. Numeric price amounts are EUR and require a unit; quote-required entries cannot include an amount or unit. Direct access to the private taxonomy and offering tables remains revoked. No RPC writes to the public directory.
 
-The PostgreSQL 16 synthetic suite must pass the matching run before this scaffold is considered validated. It checks cross-applicant denial, unknown service rejection, invalid quote pricing, pending-only service/area declarations, catalogue version conflicts, withdrawals, private-table isolation and no publication. It is not a live Supabase test or production security approval.
+The PostgreSQL 16 synthetic workflow **48977464365** passed on 12 December 2026. All twelve migrations applied; the registry assertion confirmed 73 active service identifiers and four active Dublin areas; the complete synthetic workflow test suite passed, including ownership denial, unknown service/area rejection, pricing validation, pending-only declarations, catalogue-version conflicts, withdrawal, private-table isolation and no publication. GitHub Pages deployment **48979464492** passed the strengthened static smoke tests and publication. These are disposable PostgreSQL and static-site CI results only, not a live Supabase test or production security approval.
