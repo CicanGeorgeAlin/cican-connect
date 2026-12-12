@@ -379,6 +379,25 @@ def main():
         and "NO-GO for live complaint intake or provider appeals" in complaints,
         "complaint safeguards preserve fairness, independent appeals and no-live-intake boundary",
     )
+    trust_path = ROOT / "PROVIDER_TRUST_AND_TRANSPARENCY_FRAMEWORK.md"
+    require(trust_path.is_file(), "provider trust and transparency framework exists")
+    trust = trust_path.read_text(encoding="utf-8")
+    require(
+        all(term in trust for term in [
+            "Trust is not one score or badge", "Public information classes and disclosure",
+            "Explain every positive evidence label", "Freshness, source outages and changed circumstances",
+            "Service-specific boundaries", "Provider profile transparency requirements",
+            "CICAN CONNECT's own accountability", "Required synthetic tests",
+        ]),
+        "trust framework covers evidence classes, limitations, freshness and platform accountability",
+    )
+    require(
+        "These levels are not interchangeable, cumulative or a ranking" in trust
+        and "Payment must never change a trust decision" in trust
+        and "NO-GO for live trust labels or provider publication" in trust
+        and "No SQL is run in Supabase" in trust,
+        "trust framework blocks trust scores, paid verification and live publication",
+    )
     test_plan = (ROOT / "SUPABASE_SECURITY_TEST_PLAN.md").read_text(encoding="utf-8")
     require("Synthetic test identities" in test_plan and "Expected result" in test_plan, "security plan defines synthetic role tests and expected outcomes")
     bootstrap_path = ROOT / "supabase" / "tests" / "bootstrap.sql"
