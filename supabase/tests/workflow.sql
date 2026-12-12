@@ -619,9 +619,7 @@ BEGIN
   END;
 END $$;
 
--- Provision a second synthetic reviewer through the database-owner path.
-INSERT INTO private.reviewer_roles(user_id,role,assigned_by)
-VALUES ('00000000-0000-4000-8000-000000000005','reviewer','00000000-0000-4000-8000-000000000004');
+-- The second ordinary reviewer was granted by senior moderator through the RPC above.
 
 -- Create an application on which Reviewer One declares a conflict.
 SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000001';
