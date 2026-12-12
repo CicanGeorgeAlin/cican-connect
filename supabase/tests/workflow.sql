@@ -232,7 +232,7 @@ RESET ROLE;
 -- Authenticated users also cannot write to the curated public projection.
 SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000002';
 SET ROLE authenticated;
-DO $
+DO $$
 BEGIN
   BEGIN
     INSERT INTO public.provider_directory(public_slug,display_name,provider_publication_confirmed_at)
@@ -241,7 +241,7 @@ BEGIN
   EXCEPTION WHEN insufficient_privilege THEN
     RAISE NOTICE 'PASS: authenticated visitor cannot write public directory';
   END;
-END $;
+END $$;
 RESET ROLE;
 
 -- Create Applicant B's own application, then make a final reviewer decision.
@@ -255,7 +255,7 @@ RESET ROLE;
 
 SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000003';
 SET ROLE authenticated;
-DO $
+DO $$
 DECLARE v_id uuid; v_status text;
 BEGIN
   SELECT application_id INTO v_id FROM test_application_ids WHERE kind='b';
@@ -271,13 +271,13 @@ BEGIN
       RAISE;
     END IF;
   END;
-END $;
+END $$;
 RESET ROLE;
 
 -- An applicant cannot withdraw after a final decision.
 SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000002';
 SET ROLE authenticated;
-DO $
+DO $$
 DECLARE v_id uuid;
 BEGIN
   SELECT application_id INTO v_id FROM test_application_ids WHERE kind='b';
@@ -291,11 +291,11 @@ BEGIN
       RAISE;
     END IF;
   END;
-END $;
+END $$;
 RESET ROLE;
 
 -- Audit history rejects DELETE as well as UPDATE.
-DO $
+DO $$
 BEGIN
   BEGIN
     DELETE FROM private.review_events;
@@ -307,6 +307,6 @@ BEGIN
       RAISE;
     END IF;
   END;
-END $;
+END $$;
 
 SELECT 'CICAN CONNECT PostgreSQL integration checks passed.' AS result;
