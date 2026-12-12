@@ -186,3 +186,8 @@ Migration 0003 adds a private reviewer-role event table and a database trigger t
 The current review RPC treats `reviewer` and `senior_moderator` identically. The senior_moderator label does not yet confer a distinct permission set and must not be used to imply stronger authority. A future role hierarchy must be explicitly specified and tested before production.
 
 The disposable PostgreSQL workflow must apply migrations 0001, 0002 and 0003 and test role assignment, role change, revocation and append-only role audit behaviour. These tests are not evidence of live Supabase dashboard identity, role provisioning or production audit coverage.
+
+
+## 21. Reviewer-role audit — PostgreSQL CI result
+
+PostgreSQL 16 workflow **48935538003** completed successfully on 12 December 2026. All three migrations applied, and the synthetic workflow integration suite passed. It verified that reviewer-role assignment creates an audit event with the expected subject, assigned role, supplied assigning-user UUID and database session role; a role change is recorded with old/new roles; revocation is recorded; and the role audit rejects UPDATE and DELETE. A further negative-test set in the follow-on workflow **48935538003** also verified that service_role cannot read reviewer assignments, assign a reviewer role, or read the reviewer-role audit log. This is a disposable PostgreSQL simulation only. It does not validate Supabase Dashboard identity, production administration, MFA, audit export/retention, or whether the supplied assigning-user UUID truthfully identifies a human operator.
