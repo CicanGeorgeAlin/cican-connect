@@ -27,6 +27,26 @@ BEGIN
 END $$;
 RESET ROLE;
 
+-- The service role has no direct access to private application data.
+SET ROLE service_role;
+DO $
+BEGIN
+  BEGIN
+    PERFORM 1 FROM private.provider_applications;
+    RAISE EXCEPTION 'FAIL: service role directly read private applications';
+  EXCEPTION WHEN insufficient_privilege THEN
+    RAISE NOTICE 'PASS: service role has no direct private-table access';
+  END;
+  BEGIN
+    INSERT INTO public.provider_directory(public_slug,display_name,provider_publication_confirmed_at)
+    VALUES ('synthetic-service-forbidden','Must Not Publish',now());
+    RAISE EXCEPTION 'FAIL: service role directly wrote public directory';
+  EXCEPTION WHEN insufficient_privilege THEN
+    RAISE NOTICE 'PASS: service role cannot directly write public directory';
+  END;
+END $;
+RESET ROLE;
+
 -- Even the server service role cannot change the active legal-document versions.
 SET ROLE service_role;
 DO $$
