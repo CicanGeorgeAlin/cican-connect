@@ -126,3 +126,10 @@ The latest six-migration security verification is PostgreSQL 16 workflow **48972
 Migration 0007 adds the authenticated `require_independent_application_review` RPC. Ordinary reviewers cannot set the requirement; senior moderators can. The audit captures `auth.uid()` for authenticated actions. If a database-owner session supplies a misleading `configured_by` UUID without an authenticated identity, the trigger replaces it with NULL and records the event as `database_owner_session_unattributed`.
 
 PostgreSQL 16 workflow **48972657771** passed with all seven migrations and the complete synthetic integration suite. GitHub Pages deployment **48972727681** passed the static smoke tests and all publication stages. The live Supabase project remains unconnected; these are prototype CI results only.
+
+
+## Reviewer access lifecycle verification — 12 December 2026
+
+Migration 0008 adds active/suspended reviewer access status and optional expiry timestamps. Senior moderators can suspend and reinstate ordinary reviewers with reason codes. Reviewer permissions are checked at the time of each action, so a suspended or expired role cannot review applications, declare conflicts, configure independent review, or administer reviewer access. Expired access cannot be reinstated; a fresh time-limited grant is required. Lifecycle changes and expiry timestamps are retained in the private append-only role audit.
+
+PostgreSQL 16 integration workflow **48973589572** passed: all eight migrations applied and the full synthetic integration suite succeeded, including suspension, reinstatement, expiry and audit-attribution tests. GitHub Pages deployment **48973589561** passed all static smoke and publication stages. These are prototype CI results only; no live Supabase project or real provider data is in use.
