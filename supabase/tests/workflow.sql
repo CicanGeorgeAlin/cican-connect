@@ -228,7 +228,7 @@ BEGIN
     RAISE EXCEPTION 'FAIL: reviewer grant audit does not identify the authenticated actor';
   END IF;
   RAISE NOTICE 'PASS: reviewer grant audit records the authenticated senior moderator';
-END $;
+END $$;
 
 -- Grant a reviewer role with a bounded lifetime.
 SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000004';
@@ -245,7 +245,7 @@ BEGIN
     RAISE EXCEPTION 'FAIL: reviewer expiry was not stored';
   END IF;
   RAISE NOTICE 'PASS: reviewer access can be granted with an expiry date';
-END $;
+END $$;
 
 -- Suspension immediately removes permissions but retains the role and history.
 SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000004';
@@ -275,7 +275,7 @@ BEGIN
       RAISE NOTICE 'PASS: suspended reviewer cannot declare reviewer conflicts';
     ELSE RAISE; END IF;
   END;
-END $;
+END $$;
 RESET ROLE;
 
 -- Only an active senior moderator can reinstate the reviewer.
@@ -296,7 +296,7 @@ BEGIN
     RAISE EXCEPTION 'FAIL: reviewer suspension/reinstatement lifecycle not audited';
   END IF;
   RAISE NOTICE 'PASS: reviewer suspension and reinstatement are audited';
-END $;
+END $$;
 
 -- Expired roles remain in the audit history but no longer authorise actions.
 UPDATE private.reviewer_roles SET expires_at=now()-interval '1 minute'
@@ -324,7 +324,7 @@ BEGIN
       RAISE NOTICE 'PASS: expired reviewer cannot declare reviewer conflicts';
     ELSE RAISE; END IF;
   END;
-END $;
+END $$;
 RESET ROLE;
 
 DO $$
@@ -341,7 +341,7 @@ BEGIN
     RAISE EXCEPTION 'FAIL: reviewer expiry audit does not preserve unattributed actor and timestamps';
   END IF;
   RAISE NOTICE 'PASS: reviewer expiry is audited without inventing a human actor';
-END $;
+END $$;
 
 SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000003';
 SET ROLE authenticated;
