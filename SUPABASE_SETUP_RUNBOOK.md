@@ -109,6 +109,18 @@ Do not work around a failed security test by granting broad access. Fix the desi
 - Supabase database backups: https://supabase.com/docs/guides/platform/backups
 - Supabase project pausing: https://supabase.com/docs/guides/platform/free-project-pausing
 
+## Data API exposure check — 12 December 2026
+
+The founder shared a screenshot of the `cican-connect-dev` project's Data API settings. It showed:
+- Exposed schemas: `public` and `graphql_public` (2 of 2 selected).
+- `private` was not listed among the selected schemas.
+- Exposed tables: none available at the time of inspection.
+- Exposed functions: none available at the time of inspection.
+- Automatically expose new tables: OFF.
+- Extra search path: `public`, `extensions`.
+
+This is a useful conservative starting configuration. It is a dashboard screenshot observation, not a live API penetration test. The `private` schema does not yet exist because migrations have not been run. After any approved migration installation, re-check that `private` remains absent from exposed schemas and that no private tables/functions have Data API access. Keep automatic exposure OFF.
+
 ## 9. Current state
 
 - Founder-controlled Supabase organisation: available.
