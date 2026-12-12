@@ -266,6 +266,25 @@ def main():
         and "Design proposal only" in package_design,
         "package confirmation design remains documentation-only",
     )
+    evidence_rules_path = ROOT / "PROVIDER_EVIDENCE_PERMISSION_DECISION_RULES.md"
+    require(evidence_rules_path.is_file(), "evidence and publication permission decision rules exist")
+    evidence_rules = evidence_rules_path.read_text(encoding="utf-8")
+    require(
+        all(term in evidence_rules for term in [
+            "Evidence record contract", "Freshness and expiry decision rules",
+            "Public wording catalogue rules", "Public contact permission model",
+            "Image permission and rights model", "Independent publication authority",
+            "Decision table for package eligibility", "Required tests before implementation",
+            "Current decision: NO-GO.",
+        ]),
+        "evidence decision rules cover freshness, contact/image permissions, reviewer separation and go/no-go gates",
+    )
+    require(
+        "No image upload, storage, scanning, consent or takedown workflow exists" in evidence_rules
+        and "No such permission table or UI exists today" in evidence_rules
+        and "No live data, collection, upload, publication or Supabase SQL execution" in evidence_rules,
+        "evidence decision rules preserve the no-live-collection and no-publication boundary",
+    )
     test_plan = (ROOT / "SUPABASE_SECURITY_TEST_PLAN.md").read_text(encoding="utf-8")
     require("Synthetic test identities" in test_plan and "Expected result" in test_plan, "security plan defines synthetic role tests and expected outcomes")
     bootstrap_path = ROOT / "supabase" / "tests" / "bootstrap.sql"
