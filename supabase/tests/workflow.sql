@@ -1104,3 +1104,94 @@ BEGIN
 END $$;
 
 SELECT 'CICAN CONNECT PostgreSQL integration checks passed.' AS result;
+
+-- Version-specific provider confirmation is private and is never publication approval.
+CREATE TEMP TABLE test_business_ids (business_id uuid NOT NULL);
+UPDATE private.provider_applications
+SET application_status='approved_limited'
+WHERE id=(SELECT application_id FROM test_application_ids WHERE kind='a');
+INSERT INTO private.business_profiles(
+  application_id,business_name,public_display_name,description,website_url
+)
+SELECT application_id,'Synthetic Demo Cleaning','Synthetic Demo Cleaning',
+       'Synthetic test profile','https://example.invalid'
+FROM test_application_ids WHERE kind='a'
+RETURNING id;
+INSERT INTO test_business_ids
+SELECT id FROM private.business_profiles
+WHERE application_id=(SELECT application_id FROM test_application_ids WHERE kind='a');
+
+SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000001';
+SET ROLE authenticated;
+SELECT public.confirm_provider_profile_for_publication(
+  (SELECT business_id FROM test_business_ids),1
+);
+RESET ROLE;
+
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM private.provider_publication_confirmations
+    WHERE business_id=(SELECT business_id FROM test_business_ids)
+      AND profile_version=1
+      AND provider_user_id='00000000-0000-4000-8000-000000000001'
+      AND confirmed_at IS NOT NULL
+  ) THEN
+    RAISE EXCEPTION 'FAIL: provider confirmation was not recorded for version one';
+  END IF;
+  RAISE NOTICE 'PASS: provider confirmation is privately bound to the exact profile version';
+END $$;
+
+-- A material public-field edit increments the version and invalidates old confirmation.
+UPDATE private.business_profiles
+SET public_display_name='Synthetic Demo Cleaning Updated'
+WHERE id=(SELECT business_id FROM test_business_ids);
+
+DO $$
+DECLARE v_version integer;
+BEGIN
+  SELECT profile_version INTO v_version FROM private.business_profiles
+  WHERE id=(SELECT business_id FROM test_business_ids);
+  IF v_version <> 2 THEN
+    RAISE EXCEPTION 'FAIL: material profile edit did not increment profile version';
+  END IF;
+  RAISE NOTICE 'PASS: material profile edit increments the version';
+END $$;
+
+SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000001';
+SET ROLE authenticated;
+DO $$
+BEGIN
+  BEGIN
+    PERFORM public.confirm_provider_profile_for_publication(
+      (SELECT business_id FROM test_business_ids),1
+    );
+    RAISE EXCEPTION 'FAIL: stale profile version was accepted';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM = 'Profile version has changed; review the current version' THEN
+      RAISE NOTICE 'PASS: stale profile confirmation rejected';
+    ELSE
+      RAISE;
+    END IF;
+  END;
+END $$;
+SELECT public.confirm_provider_profile_for_publication(
+  (SELECT business_id FROM test_business_ids),2
+);
+RESET ROLE;
+
+DO $$
+BEGIN
+  IF (SELECT count(*) FROM private.provider_publication_confirmations
+      WHERE business_id=(SELECT business_id FROM test_business_ids)) <> 2 THEN
+    RAISE EXCEPTION 'FAIL: version-specific confirmation history not retained';
+  END IF;
+  IF EXISTS (
+    SELECT 1 FROM public.provider_directory
+    WHERE display_name IN ('Synthetic Demo Cleaning','Synthetic Demo Cleaning Updated')
+  ) THEN
+    RAISE EXCEPTION 'FAIL: provider confirmation unexpectedly published a directory record';
+  END IF;
+  RAISE NOTICE 'PASS: confirmation history retained and no public profile auto-published';
+END $$;
+RESET request.jwt.claim.sub;
