@@ -126,20 +126,20 @@ RESET ROLE;
 -- Applicant A may withdraw their own reviewable application.
 SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000001';
 SET ROLE authenticated;
-DO $
+DO $$
 DECLARE v_id uuid; v_status text;
 BEGIN
   SELECT application_id INTO v_id FROM test_application_ids WHERE kind='a';
   v_status := public.withdraw_provider_application(v_id);
   IF v_status <> 'withdrawn' THEN RAISE EXCEPTION 'FAIL: own withdrawal did not succeed'; END IF;
   RAISE NOTICE 'PASS: applicant can withdraw own reviewable application';
-END $;
+END $$;
 RESET ROLE;
 
 -- An applicant cannot submit without accuracy confirmation or valid consent versions.
 SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000002';
 SET ROLE authenticated;
-DO $
+DO $$
 BEGIN
   BEGIN
     PERFORM public.submit_provider_application(
@@ -165,7 +165,7 @@ BEGIN
       RAISE;
     END IF;
   END;
-END $;
+END $$;
 RESET ROLE;
 
 -- The reviewer cannot review an application submitted by the same account.
@@ -175,7 +175,7 @@ INSERT INTO test_application_ids
 SELECT 'reviewer-own', public.submit_provider_application(
   'Synthetic Reviewer-Owned Business','sole_trader','Owner','reviewer@example.invalid','privacy-v1','terms-v1',true
 );
-DO $
+DO $$
 DECLARE v_id uuid;
 BEGIN
   SELECT application_id INTO v_id FROM test_application_ids WHERE kind='reviewer-own';
@@ -189,13 +189,13 @@ BEGIN
       RAISE;
     END IF;
   END;
-END $;
+END $$;
 RESET ROLE;
 
 -- Reviewer cannot set arbitrary statuses or reopen a final decision.
 SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000003';
 SET ROLE authenticated;
-DO $
+DO $$
 DECLARE v_id uuid;
 BEGIN
   SELECT application_id INTO v_id FROM test_application_ids WHERE kind='reviewer-own';
@@ -209,12 +209,12 @@ BEGIN
       RAISE;
     END IF;
   END;
-END $;
+END $$;
 RESET ROLE;
 
 -- The public directory is readable by anonymous users but not writable.
 SET ROLE anon;
-DO $
+DO $$
 BEGIN
   PERFORM count(*) FROM public.provider_directory;
   RAISE NOTICE 'PASS: anonymous visitor can read public directory projection';
@@ -225,7 +225,7 @@ BEGIN
   EXCEPTION WHEN insufficient_privilege THEN
     RAISE NOTICE 'PASS: anonymous visitor cannot write public directory';
   END;
-END $;
+END $$;
 RESET ROLE;
 
 SELECT 'CICAN CONNECT PostgreSQL integration checks passed.' AS result;
