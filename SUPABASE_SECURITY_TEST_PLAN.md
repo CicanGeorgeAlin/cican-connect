@@ -227,7 +227,7 @@ The role audit no longer trusts the mutable reviewer_roles.assigned_by value as 
 The synthetic PostgreSQL suite covers reviewer triage, denial of reviewer final approval/refusal, senior-moderator final decisions, reviewer grant/revoke permissions, self-change denial, protection of senior roles, authenticated actor attribution, and unattributed database-owner promotion/revocation. These tests run only in the disposable PostgreSQL 16 harness and are not live Supabase authentication tests.
 
 
-## 26. Six-migration CI and reviewer permission verification
+## 26. Six-migration CI and reviewer permission verification (historical)
 
 Migration 0006 was added after the earlier reviewer role audit. It replaces the shared reviewer/senior-moderator permission check with distinct authority. Reviewers may set under_review and needs_information. They may submit an approval recommendation only when an application has an explicit independent-review control, which holds the case in pending_independent_review. Senior moderators alone may approve or decline ordinary applications and finalise second-review cases.
 
@@ -245,3 +245,10 @@ Migration 0007 adds the senior-moderator-only `public.require_independent_applic
 The database trigger now overwrites `configured_by` with `auth.uid()` on configuration changes. A database-owner session without an authenticated JWT therefore records NULL for configured_by and actor_id, with actor_identity_source set to database_owner_session_unattributed. A supplied UUID in configured_by is not accepted as proof of the human actor. The audit event also records the database session role, which is not necessarily a human identity.
 
 The synthetic PostgreSQL suite tests that ordinary reviewers cannot configure the requirement, an authenticated senior moderator can, the event records that moderator as the actor, and a database-owner session cannot forge actor identity by supplying a UUID. The service_role remains unable to read the private control/audit tables. This is still a local PostgreSQL simulation; no live Supabase project is connected.
+
+
+## 28. Independent-review configuration RPC — PostgreSQL CI result
+
+PostgreSQL 16 integration workflow **48972657771** completed successfully on 12 December 2026. All seven migrations applied, including migration 0007, and the complete synthetic workflow integration suite passed. The new cases verified that an ordinary reviewer cannot configure a second-review requirement; an authenticated senior moderator can configure it through the dedicated RPC; the audit event records that moderator as actor; and a database-owner session cannot forge a human identity by supplying a UUID in configured_by. Database-owner changes without auth.uid() are recorded with NULL actor/configured_by and actor_identity_source=database_owner_session_unattributed. The suite also retained the earlier checks for requirement locking after first approval, append-only audit history, service-role isolation, reviewer permissions, conflict declarations, applicant withdrawal and no automatic publication.
+
+GitHub Pages deployment **48972727681** completed successfully. The static smoke suite, Pages configuration, artifact upload and publication all passed. These remain synthetic local PostgreSQL 16 and static-site CI results, not tests against a live Supabase project. No real provider applications or customer data are collected.
