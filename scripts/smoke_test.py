@@ -179,7 +179,8 @@ def main():
     require("SUPABASE_SECURITY_TEST_PLAN.md" in (ROOT / "README.md").read_text(encoding="utf-8"), "README indexes the Supabase security test plan")
     require("SUPABASE_SETUP_RUNBOOK.md" in (ROOT / "README.md").read_text(encoding="utf-8"), "README indexes the Supabase setup runbook")
     setup_runbook = (ROOT / "SUPABASE_SETUP_RUNBOOK.md").read_text(encoding="utf-8")
-    require("No Supabase project has been created or connected" in setup_runbook, "setup runbook states no backend project is connected")
+    require("Disposable development project: `cican-connect-dev`" in setup_runbook and "Migrations: committed to GitHub only; not executed in Supabase." in setup_runbook, "setup runbook records the development project while keeping migrations unapplied")
+    require("SUPABASE_MIGRATION_INSTALLATION_PLAN.md" in (ROOT / "README.md").read_text(encoding="utf-8"), "README indexes the controlled Supabase migration plan")
     require("synthetic" in setup_runbook.lower() and "Stop conditions" in setup_runbook, "setup runbook requires synthetic data and defines stop conditions")
     rpc_path = ROOT / "supabase" / "migrations" / "0002_application_workflow_rpcs.sql"
     require(rpc_path.is_file(), "application workflow RPC migration exists")
