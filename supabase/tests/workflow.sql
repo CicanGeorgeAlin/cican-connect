@@ -4,7 +4,8 @@
 INSERT INTO auth.users(id,email) VALUES
  ('00000000-0000-4000-8000-000000000001','applicant-a@example.invalid'),
  ('00000000-0000-4000-8000-000000000002','applicant-b@example.invalid'),
- ('00000000-0000-4000-8000-000000000003','reviewer@example.invalid')
+ ('00000000-0000-4000-8000-000000000003','reviewer@example.invalid'),
+ ('00000000-0000-4000-8000-000000000004','admin@example.invalid')
 ON CONFLICT DO NOTHING;
 
 -- Test-only active versions are seeded by the database owner, never by browser roles.
@@ -145,7 +146,22 @@ RESET ROLE;
 
 -- A reviewer role is provisioned out-of-band by the database owner.
 INSERT INTO private.reviewer_roles(user_id,role)
-VALUES ('00000000-0000-4000-8000-000000000003','reviewer');
+VALUES ('00000000-0000-4000-8000-000000000003','reviewer','00000000-0000-4000-8000-000000000004');
+
+-- Assignment creates a private audit event with subject, role and session context.
+DO $
+DECLARE v_count integer; v_actor uuid; v_session text;
+BEGIN
+  SELECT count(*), max(actor_id), max(database_session_user)
+    INTO v_count, v_actor, v_session
+  FROM private.reviewer_role_events
+  WHERE subject_user_id='00000000-0000-4000-8000-000000000003'
+    AND event_type='role_assigned' AND new_role='reviewer';
+  IF v_count <> 1 OR v_actor <> '00000000-0000-4000-8000-000000000004' OR v_session <> session_user THEN
+    RAISE EXCEPTION 'FAIL: reviewer assignment audit record missing or incomplete';
+  END IF;
+  RAISE NOTICE 'PASS: reviewer assignment is recorded with assigning actor and database session';
+END $;
 
 -- A reviewer cannot stamp a decision with an outdated or invented policy version.
 SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000003';
@@ -437,5 +453,51 @@ BEGIN
     END IF;
   END;
 END $$;
+
+-- Reviewer role changes and revocation are audited and the audit log is immutable.
+UPDATE private.reviewer_roles
+SET role='senior_moderator'
+WHERE user_id='00000000-0000-4000-8000-000000000003';
+DO $
+DECLARE v_count integer;
+BEGIN
+  SELECT count(*) INTO v_count FROM private.reviewer_role_events
+  WHERE subject_user_id='00000000-0000-4000-8000-000000000003'
+    AND event_type='role_updated' AND previous_role='reviewer' AND new_role='senior_moderator';
+  IF v_count <> 1 THEN RAISE EXCEPTION 'FAIL: reviewer role change was not audited'; END IF;
+  RAISE NOTICE 'PASS: reviewer role change is audited';
+END $;
+
+DELETE FROM private.reviewer_roles
+WHERE user_id='00000000-0000-4000-8000-000000000003';
+DO $
+DECLARE v_count integer;
+BEGIN
+  SELECT count(*) INTO v_count FROM private.reviewer_role_events
+  WHERE subject_user_id='00000000-0000-4000-8000-000000000003'
+    AND event_type='role_revoked' AND previous_role='senior_moderator';
+  IF v_count <> 1 THEN RAISE EXCEPTION 'FAIL: reviewer role revocation was not audited'; END IF;
+  RAISE NOTICE 'PASS: reviewer role revocation is audited';
+  BEGIN
+    UPDATE private.reviewer_role_events SET event_type='role_assigned';
+    RAISE EXCEPTION 'FAIL: reviewer role audit update unexpectedly succeeded';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM = 'reviewer_role_events are append-only' THEN
+      RAISE NOTICE 'PASS: reviewer role audit update rejected';
+    ELSE
+      RAISE;
+    END IF;
+  END;
+  BEGIN
+    DELETE FROM private.reviewer_role_events;
+    RAISE EXCEPTION 'FAIL: reviewer role audit delete unexpectedly succeeded';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM = 'reviewer_role_events are append-only' THEN
+      RAISE NOTICE 'PASS: reviewer role audit delete rejected';
+    ELSE
+      RAISE;
+    END IF;
+  END;
+END $;
 
 SELECT 'CICAN CONNECT PostgreSQL integration checks passed.' AS result;
