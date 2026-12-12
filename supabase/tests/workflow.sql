@@ -150,7 +150,7 @@ VALUES ('00000000-0000-4000-8000-000000000003','reviewer');
 -- A reviewer cannot stamp a decision with an outdated or invented policy version.
 SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000003';
 SET ROLE authenticated;
-DO $
+DO $$
 DECLARE v_id uuid;
 BEGIN
   SELECT application_id INTO v_id FROM test_application_ids WHERE kind='a';
@@ -164,7 +164,7 @@ BEGIN
       RAISE;
     END IF;
   END;
-END $;
+END $$;
 RESET ROLE;
 
 -- Reviewer can move another person's application into review.
