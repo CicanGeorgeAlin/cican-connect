@@ -225,3 +225,14 @@ Senior moderators can grant and revoke ordinary reviewer access using authentica
 The role audit no longer trusts the mutable reviewer_roles.assigned_by value as proof of actor identity. It records auth.uid() when the change is performed through an authenticated RPC and labels database-owner changes with no authenticated user as database_owner_session_unattributed. It also records session_user, which identifies the database session role, not necessarily the human operating a shared SQL editor session.
 
 The synthetic PostgreSQL suite covers reviewer triage, denial of reviewer final approval/refusal, senior-moderator final decisions, reviewer grant/revoke permissions, self-change denial, protection of senior roles, authenticated actor attribution, and unattributed database-owner promotion/revocation. These tests run only in the disposable PostgreSQL 16 harness and are not live Supabase authentication tests.
+
+
+## 26. Six-migration CI and reviewer permission verification
+
+Migration 0006 was added after the earlier reviewer role audit. It replaces the shared reviewer/senior-moderator permission check with distinct authority. Reviewers may set under_review and needs_information. They may submit an approval recommendation only when an application has an explicit independent-review control, which holds the case in pending_independent_review. Senior moderators alone may approve or decline ordinary applications and finalise second-review cases.
+
+Senior moderators can grant/revoke ordinary reviewer access using authenticated RPCs. Self-assignment/self-revocation is rejected. The RPCs cannot create, promote or revoke senior_moderator roles. Founder/database-owner bootstrap and promotion actions remain manual and are labelled unattributed when auth.uid() is absent.
+
+Migration 0006 also changes reviewer-role audit attribution: the audit trigger records auth.uid() rather than trusting the caller-supplied reviewer_roles.assigned_by field. Events record actor_identity_source as authenticated_user or database_owner_session_unattributed. The database session role is recorded separately and must not be interpreted as the human operator identity.
+
+PostgreSQL 16 CI workflow **48972161339** is the current validation attempt for this migration and its expanded test suite. An earlier run exposed two test-fixture sequencing problems (the applicant withdrawal test reused an application that had already been finally approved, and a final refusal test still ran as an ordinary reviewer); both test fixtures were corrected. Do not mark the new hierarchy verified until the corrected run completes successfully. The Pages workflow **48972161357** passed static smoke checks and deployment for the corresponding code commit. This is still a disposable PostgreSQL harness, not a live Supabase test.
