@@ -1449,3 +1449,38 @@ BEGIN
   RAISE NOTICE 'PASS: service-area withdrawal is retained and audited';
 END $$;
 RESET request.jwt.claim.sub;
+
+
+-- Catalogue tables remain inaccessible directly to browser and service roles.
+SET ROLE service_role;
+DO $$
+BEGIN
+  BEGIN
+    PERFORM 1 FROM private.service_taxonomy;
+    RAISE EXCEPTION 'FAIL: service role read private service taxonomy';
+  EXCEPTION WHEN insufficient_privilege THEN
+    RAISE NOTICE 'PASS: service role cannot read private service taxonomy';
+  END;
+  BEGIN
+    PERFORM 1 FROM private.service_offerings;
+    RAISE EXCEPTION 'FAIL: service role read private service offerings';
+  EXCEPTION WHEN insufficient_privilege THEN
+    RAISE NOTICE 'PASS: service role cannot read private service offerings';
+  END;
+END $$;
+RESET ROLE;
+
+SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000001';
+SET ROLE authenticated;
+DO $$
+BEGIN
+  BEGIN
+    INSERT INTO private.service_offerings(business_id,taxonomy_service_id,approval_status)
+    VALUES ((SELECT business_id FROM test_business_ids),'handyman_small_repairs','approved');
+    RAISE EXCEPTION 'FAIL: authenticated user directly wrote service offering';
+  EXCEPTION WHEN insufficient_privilege THEN
+    RAISE NOTICE 'PASS: authenticated user cannot directly write service offerings';
+  END;
+END $$;
+RESET ROLE;
+RESET request.jwt.claim.sub;
