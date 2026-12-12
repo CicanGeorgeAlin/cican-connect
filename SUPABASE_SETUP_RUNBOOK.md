@@ -1,6 +1,6 @@
 # CICAN CONNECT — Supabase Prototype Setup Runbook
 
-**Status:** Preparation guide only. No Supabase project has been created or connected.
+**Status:** Preparation only. A founder-owned Free development project exists; no migrations or frontend connection are installed.
 **Use:** A disposable development project with fictional test accounts and synthetic data only.
 
 ## 1. Before creating a project
@@ -33,6 +33,8 @@ In the Supabase dashboard, inspect API settings before running migrations:
 The SQL migrations include explicit role grants and RLS settings, but project-level API exposure settings must also be checked.
 
 ## 4. Review migrations before execution
+
+See [SUPABASE_MIGRATION_INSTALLATION_PLAN.md](SUPABASE_MIGRATION_INSTALLATION_PLAN.md) for the exact ordered inventory, current no-go gates and post-install verification requirements.
 
 The repository contains:
 - supabase/migrations/0001_private_provider_schema.sql
@@ -149,12 +151,12 @@ This is a useful conservative starting configuration. It is a dashboard screensh
 - Project URL: visible in the founder's dashboard; do not copy credentials or secret keys into this repository or chat.
 - GitHub repository connection: not configured.
 - Migrations: committed to GitHub only; not executed in Supabase.
-- Live API/schema exposure settings: not yet inspected or verified.
+- Initial Data API exposure: dashboard showed only `public` and `graphql_public`; `private` was not selected. This is a screenshot observation, not an API security test.
 - Test users: none created.
 - Real provider applications: not accepted.
 - Public provider listings: none.
 
-The project creation does not change the scaffold status of the migrations. Before any SQL is run, inspect project API exposure settings, confirm a safe export/restore approach, and complete an independent review of the full migration set. Use synthetic identities and fictional records only.
+The project creation does not change the scaffold status of the migrations. Before any SQL is run, follow [the controlled migration installation plan](SUPABASE_MIGRATION_INSTALLATION_PLAN.md), confirm a safe recovery path, complete an independent review of the full migration set, and obtain explicit founder approval. Use synthetic identities and fictional records only.
 
 
 ## Reviewer access lifecycle
