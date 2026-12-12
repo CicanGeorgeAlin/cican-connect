@@ -110,7 +110,12 @@ Do not solve these gaps by exposing private tables or placing a service-role key
 ## 7. Go/no-go rule
 
 No real provider applications, evidence uploads or customer enquiries until every required test above has a recorded pass, the operational privacy/legal review is complete, a monitored contact and complaint route exists, and the founder explicitly approves the live collection stage.
-\n\n## 8. Local PostgreSQL CI harness\n\nFiles: `supabase/tests/bootstrap.sql`, `supabase/tests/workflow.sql`, and `.github/workflows/database-tests.yml`. The workflow starts a disposable PostgreSQL 16 service, creates synthetic `anon`, `authenticated` and `service_role` roles plus a minimal `auth.uid()` stub, applies migrations 0001 and 0002, and runs a limited integration suite. The database is ephemeral and contains no real people or provider data. Passing this suite validates migration execution and the specific tested paths against PostgreSQL; it does not validate Supabase Auth, Supabase API exposure settings, production secrets, backup/restore, or all security-plan cases. The Pages workflow remains separate; deployment workflow **48916355892** also passed for the same commit.\n
+
+
+## 8. Local PostgreSQL CI harness
+
+Files: `supabase/tests/bootstrap.sql`, `supabase/tests/workflow.sql`, and `.github/workflows/database-tests.yml`. The workflow starts a disposable PostgreSQL 16 service, creates synthetic `anon`, `authenticated` and `service_role` roles plus a minimal `auth.uid()` stub, applies migrations 0001 and 0002, and runs a limited integration suite. The database is ephemeral and contains no real people or provider data. Passing this suite validates migration execution and the specific tested paths against PostgreSQL; it does not validate Supabase Auth, Supabase API exposure settings, production secrets, backup/restore, or all security-plan cases. The Pages workflow remains separate; deployment workflow **48916355892** also passed for the same commit.
+
 
 ## 9. Expanded local integration cases
 
