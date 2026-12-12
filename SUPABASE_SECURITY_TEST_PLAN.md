@@ -13,7 +13,7 @@ The migration is deliberately conservative:
 - row-level security is enabled and forced on private tables, with no browser-role policies;
 - the only browser-readable table is `public.provider_directory`, containing curated, provider-approved display fields;
 - browser roles receive SELECT only on that public projection;
-- service-role access is server-side only and must never be embedded in the website.
+- no browser or service role has direct privileges on private tables; application operations must use narrowly scoped, reviewed SECURITY DEFINER workflows; the service-role key must never be embedded in the website.
 
 This is a safe starting boundary, not a complete working application. Do not grant direct browser access to private tables to make a UI easier.
 
@@ -157,3 +157,8 @@ The application submission RPC must not trust a document version supplied by the
 ## 15. Active document version integrity — CI result
 
 PostgreSQL 16 workflow **48924288063** completed successfully on 12 December 2026. Both migrations applied and the full synthetic integration suite passed. It verifies that a browser-supplied stale privacy-notice version is rejected and that the server-side service_role cannot update the active document-version configuration. The active configuration is seeded only by the database owner in CI. The run is a disposable local PostgreSQL test, not a live Supabase test; the real legal documents and active version identifiers remain unconfigured.
+
+
+## 16. Least-privilege service-role boundary
+
+The schema migration now revokes schema usage and all direct table/sequence privileges on the private schema from anon, authenticated and service_role. The current SECURITY DEFINER RPCs execute in the database-owner context and perform their own authentication, ownership or reviewer-role checks. The service_role retains read-only access to the public provider projection but no direct write grant; future publication must be implemented as a reviewed, audited transaction rather than a broad service-role table write. CI checks that service_role cannot read private applications or insert directly into the public directory. This is a local PostgreSQL role simulation; validate exact Supabase grants and function ownership in a dedicated project before any live data.
