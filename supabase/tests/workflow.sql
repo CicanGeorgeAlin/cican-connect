@@ -503,7 +503,7 @@ RESET ROLE;
 
 SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000003';
 SET ROLE authenticated;
-DO $
+DO $$
 DECLARE v_id uuid;
 BEGIN
   SELECT application_id INTO v_id FROM test_application_ids WHERE kind='conflict';
@@ -518,20 +518,20 @@ BEGIN
       RAISE;
     END IF;
   END;
-END $;
+END $$;
 RESET ROLE;
 
 -- A different reviewer may act on the conflicted reviewer's case.
 SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000005';
 SET ROLE authenticated;
-DO $
+DO $$
 DECLARE v_id uuid; v_status text;
 BEGIN
   SELECT application_id INTO v_id FROM test_application_ids WHERE kind='conflict';
   v_status := public.review_provider_application(v_id,'under_review','independent_reviewer','policy-v1');
   IF v_status <> 'under_review' THEN RAISE EXCEPTION 'FAIL: unconflicted reviewer could not proceed'; END IF;
   RAISE NOTICE 'PASS: a different unconflicted reviewer can act';
-END $;
+END $$;
 RESET ROLE;
 
 -- Create an application that the database owner explicitly marks for two-person approval.
@@ -551,7 +551,7 @@ FROM test_application_ids WHERE kind='independent';
 -- First reviewer records a provisional approval; application is not finally approved.
 SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000003';
 SET ROLE authenticated;
-DO $
+DO $$
 DECLARE v_id uuid; v_status text;
 BEGIN
   SELECT application_id INTO v_id FROM test_application_ids WHERE kind='independent';
@@ -570,23 +570,23 @@ BEGIN
       RAISE;
     END IF;
   END;
-END $;
+END $$;
 RESET ROLE;
 
 -- A distinct, unconflicted reviewer records the final decision.
 SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000005';
 SET ROLE authenticated;
-DO $
+DO $$
 DECLARE v_id uuid; v_status text;
 BEGIN
   SELECT application_id INTO v_id FROM test_application_ids WHERE kind='independent';
   v_status := public.review_provider_application(v_id,'approved_limited','second_review_pass','policy-v1');
   IF v_status <> 'approved_limited' THEN RAISE EXCEPTION 'FAIL: second reviewer did not finalise approval'; END IF;
   RAISE NOTICE 'PASS: distinct second reviewer completed final approval';
-END $;
+END $$;
 RESET ROLE;
 
-DO $
+DO $$
 DECLARE v_first uuid; v_second uuid; v_status text;
 BEGIN
   SELECT first_approver_id,second_approver_id INTO v_first,v_second
@@ -598,7 +598,7 @@ BEGIN
     RAISE EXCEPTION 'FAIL: independent approval identities/status not persisted correctly';
   END IF;
   RAISE NOTICE 'PASS: two distinct reviewer identities are stored for final approval';
-END $;
+END $$;
 
 -- Reviewer role changes and revocation are audited and the audit log is immutable.
 UPDATE private.reviewer_roles
