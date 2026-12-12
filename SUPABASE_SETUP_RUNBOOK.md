@@ -44,6 +44,7 @@ The repository contains:
 - supabase/migrations/0007_independent_review_configuration_rpc.sql
 - supabase/migrations/0008_reviewer_access_lifecycle.sql
 - supabase/migrations/0009_provider_publication_confirmation.sql
+- supabase/migrations/0010_provider_owned_profile_editing.sql
 
 They are scaffolds, not a certified migration package. Have the SQL reviewed before execution. Apply them only to the disposable development project after confirming the target project and backup/export approach. Do not run them against a production or unrelated project.
 
@@ -128,3 +129,10 @@ Migration 0009 adds a monotonically increasing public-profile version and a priv
 This RPC records provider intent only. It does not approve the profile, create a public directory record, or replace independent reviewer publication approval. The confirmation table is private, append-only from the application interface, and unavailable for direct browser/service-role access. The disposable PostgreSQL CI suite tests valid confirmation, version invalidation, stale-confirmation rejection and the no-auto-publication boundary.
 
 Do not execute this scaffold against a live project until the full migration set, legal documents, privacy controls and independent SQL review have been approved.
+
+
+## Provider-owned profile editing (migration 0010)
+
+Migration 0010 adds `public.update_own_provider_profile`. It requires an authenticated user who owns the application behind the profile, an `approved_limited` application, and an exact current profile version. Only business name, public display name, description and HTTPS website URL can be changed. The profile must remain unpublished or paused; published, suspended and removed profiles are blocked. Changes increment the profile version through migration 0009's trigger and write an append-only audit event containing only field names and version numbers. A no-op save does not increment the version.
+
+The RPC cannot edit service/evidence/reviewer/publication state and cannot publish a directory record. CI applies migrations 0001–0010 to disposable PostgreSQL 16 and tests cross-applicant denial, stale-version denial, URL validation, valid owner editing, version/audit changes and no automatic publication. Wait for the matching GitHub Actions run to pass before treating the synthetic workflow as verified. This is not a live Supabase editor or a production security review.
