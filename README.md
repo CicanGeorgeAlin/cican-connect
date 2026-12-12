@@ -22,6 +22,7 @@ The initial static homepage introduces the brand, eight service families, trust 
 - [Product specification](PRODUCT_SPEC.md) — promise, MVP boundaries, trust model, privacy/legal gates and success measures.
 - [Dublin service taxonomy](SERVICE_TAXONOMY.md) — categories, subcategories, risk gates and supply-acquisition priorities.
 - [Competitor research](COMPETITOR_RESEARCH.md) — dated public-source desk review of YourPro, FindPro, OnlineTradesmen.ie, StarOfService and IrishServices.ie.
+- [Visual design system](DESIGN_SYSTEM.md) — midnight/forest foundation with restrained Irish tricolour accents and CICAN lime actions.
 
 ## Roadmap
 1. Competitor and product research — desk research and product specification documented; deeper browser-level UX audit remains.
