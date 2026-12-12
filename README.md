@@ -20,14 +20,14 @@ The initial static homepage introduces the brand, eight service families, trust 
 
 ## Product documents
 - [Product specification](PRODUCT_SPEC.md) — promise, MVP boundaries, trust model, privacy/legal gates and success measures.
-- [Dublin service taxonomy](SERVICE_TAXONOMY.md) — categories, subcategories, risk gates and supply-acquisition priorities.
+- [Dublin service taxonomy](SERVICE_TAXONOMY.md) — categories, subcategories, risk gates and supply-acquisition priorities.\n- [Search taxonomy](SEARCH_TAXONOMY.md) — customer search terms, common aliases and current prototype search limits.
 - [Competitor research](COMPETITOR_RESEARCH.md) — dated public-source desk review of YourPro, FindPro, OnlineTradesmen.ie, StarOfService and IrishServices.ie.
 - [Visual design system](DESIGN_SYSTEM.md) — midnight/forest foundation with restrained Irish tricolour accents and CICAN lime actions.
 
 ## Roadmap
 1. Competitor and product research — desk research and product specification documented; deeper browser-level UX audit remains.
 2. Brand, accessibility and UX system — initial responsive homepage committed; formal accessibility testing remains.
-3. Searchable Dublin service taxonomy — working taxonomy documented; category demand still needs validation.
+3. Searchable Dublin service taxonomy — homepage categories aligned to the eight launch families; client-side service-term matching and common aliases implemented; demand validation and browser/mobile QA remain.
 4. Provider onboarding and evidence workflow.
 5. Secure backend, moderation and privacy controls.
 6. Customer enquiries and provider responses.
