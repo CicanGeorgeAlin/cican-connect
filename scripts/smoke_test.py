@@ -398,6 +398,36 @@ def main():
         and "No SQL is run in Supabase" in trust,
         "trust framework blocks trust scores, paid verification and live publication",
     )
+    privacy_path = ROOT / "PROVIDER_DATA_PROTECTION_AND_PRIVACY_FRAMEWORK.md"
+    require(privacy_path.is_file(), "provider data protection and privacy framework exists")
+    privacy = privacy_path.read_text(encoding="utf-8")
+    require(
+        all(term in privacy for term in [
+            "Provider information: proposed minimum and optional fields",
+            "Purpose register and lawful-basis decisions",
+            "Public, private and internal data flow",
+            "Provider and customer rights workflows",
+            "Retention, deletion and backups",
+            "Evidence documents, images and third-party data",
+            "Processors, vendors and international transfers",
+            "Security, logging and incident response",
+            "Irish/EU legal review required",
+            "Launch gates — all mandatory",
+            "Required synthetic tests before implementation",
+        ]),
+        "privacy framework covers minimisation, purpose, rights, retention, vendors, incidents and launch gates",
+    )
+    require(
+        "No lawful basis is selected by this design" in privacy
+        and "No retention periods are set by this framework" in privacy
+        and "NO-GO for live provider/customer data collection" in privacy
+        and "No personal data is collected by this document and no SQL is run in Supabase" in privacy,
+        "privacy framework avoids invented legal decisions and preserves no-live-collection boundary",
+    )
+    require(
+        "PROVIDER_DATA_PROTECTION_AND_PRIVACY_FRAMEWORK.md" in (ROOT / "README.md").read_text(encoding="utf-8"),
+        "README indexes the provider privacy framework",
+    )
     test_plan = (ROOT / "SUPABASE_SECURITY_TEST_PLAN.md").read_text(encoding="utf-8")
     require("Synthetic test identities" in test_plan and "Expected result" in test_plan, "security plan defines synthetic role tests and expected outcomes")
     bootstrap_path = ROOT / "supabase" / "tests" / "bootstrap.sql"
