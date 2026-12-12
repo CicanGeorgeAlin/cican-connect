@@ -141,6 +141,20 @@ def main():
     require("before accepting real applications" in workflow_html, "provider workflow lists launch safeguards")
     require("provider-workflow-preview.html" in directory_html, "directory preview links to provider workflow example")
     require(SITE_URL + "provider-workflow-preview.html" in locations, "XML sitemap includes the provider workflow preview")
+    editor_path = ROOT / "provider-service-editor-preview.html"
+    require(editor_path.is_file(), "interactive provider service editor preview exists")
+    editor_html = editor_path.read_text(encoding="utf-8")
+    editor_parser = SiteParser()
+    editor_parser.feed(editor_html)
+    editor_canonical = next((x.get("href") for x in editor_parser.links if x.get("rel") == "canonical"), None)
+    require(editor_canonical == SITE_URL + "provider-service-editor-preview.html", "service editor canonical URL is correct")
+    require("PREVIEW ONLY" in editor_html and "NO DATA IS COLLECTED, STORED OR SENT" in editor_html, "service editor explicitly prevents real submissions")
+    require("const services=" in editor_html and "73 services shown" in editor_html, "service editor contains the controlled launch catalogue")
+    require(all(x in editor_html for x in ["dublin_city","dun_laoghaire_rathdown","fingal","south_dublin"]), "service editor exposes only the four controlled Dublin areas")
+    require("quote_required" in editor_html and "price_unit" not in editor_html, "service editor distinguishes quote-required and priced declarations")
+    require("provider-service-editor-preview.html" in workflow_html, "workflow preview links to interactive service editor")
+    require(SITE_URL + "provider-service-editor-preview.html" in locations, "XML sitemap includes the service editor preview")
+
     schema_path = ROOT / "supabase" / "migrations" / "0001_private_provider_schema.sql"
     require(schema_path.is_file(), "Supabase prototype schema exists")
     schema_sql = schema_path.read_text(encoding="utf-8")
@@ -179,7 +193,7 @@ def main():
     require(bootstrap_path.is_file() and workflow_test_path.is_file(), "ephemeral PostgreSQL bootstrap and integration tests exist")
     require(db_workflow_path.is_file(), "database integration workflow exists")
     db_workflow = db_workflow_path.read_text(encoding="utf-8")
-    require("postgres:16" in db_workflow and "0001_private_provider_schema.sql" in db_workflow and "0002_application_workflow_rpcs.sql" in db_workflow and "0003_reviewer_role_audit.sql" in db_workflow and "0004_independent_review_controls.sql" in db_workflow and "0005_independent_review_audit.sql" in db_workflow and "0006_reviewer_authority_hierarchy.sql" in db_workflow and "0007_independent_review_configuration_rpc.sql" in db_workflow and "0008_reviewer_access_lifecycle.sql" in db_workflow, "database workflow runs all eight migrations on PostgreSQL 16")
+    require("postgres:16" in db_workflow and all(f"{n:04d}_" in db_workflow for n in range(1,13)), "database workflow runs all twelve migrations on PostgreSQL 16")
     workflow_tests = workflow_test_path.read_text(encoding="utf-8")
     role_audit_path = ROOT / "supabase" / "migrations" / "0003_reviewer_role_audit.sql"
     require(role_audit_path.is_file(), "reviewer role audit migration exists")
