@@ -262,7 +262,7 @@ def main():
         "package confirmation design covers immutable snapshots, hashes, invalidation, reviewer binding and tests",
     )
     require(
-        "No SQL executed in Supabase" in package_design
+        "No SQL is run in Supabase" in package_design
         and "Design proposal only" in package_design,
         "package confirmation design remains documentation-only",
     )
