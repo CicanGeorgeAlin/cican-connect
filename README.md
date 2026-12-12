@@ -16,7 +16,7 @@ Repository: https://github.com/CicanGeorgeAlin/cican-connect
 - Accessible, mobile-first, lightweight progressive enhancement.
 
 ## Current release
-The static homepage introduces the Irish-inspired brand, eight launch service families, trust principles and client-side service-term search. The category search was syntax-checked and exercised against 13 sample queries, including common aliases. It intentionally does not display invented provider profiles or claim checks that have not occurred.
+The static homepage introduces the Irish-inspired brand, eight service families and client-side service-term search. A separate directory preview demonstrates service and Dublin-area selection with an honest empty state; it does not connect to a provider database or return live listings. The category search was syntax-checked and exercised against 13 sample queries, including common aliases. No invented provider profiles or unsupported verification claims are displayed.
 
 ## Product documents
 - [Product specification](PRODUCT_SPEC.md) — promise, MVP boundaries, trust model, privacy/legal gates and success measures.
@@ -32,6 +32,7 @@ The static homepage introduces the Irish-inspired brand, eight launch service fa
 - [Customer demand research plan](CUSTOMER_DEMAND_RESEARCH.md) — Dublin resident interviews, search-demand evidence, category scoring and privacy gates.
 - [Category intelligence matrix](CATEGORY_INTELLIGENCE_MATRIX.md) — provisional eight-category scoring, first-pilot recommendation and evidence gates.
 - [First MVP blueprint](MVP_BLUEPRINT.md) — first directory scope, user journeys, architecture boundaries, privacy/security gates and delivery stages.
+- [Directory preview](directory.html) — interactive service and Dublin-area selector with a clearly disclosed no-live-listings state.
 - [Competitor research](COMPETITOR_RESEARCH.md) — dated public-source desk review of YourPro, FindPro, OnlineTradesmen.ie, StarOfService and IrishServices.ie.
 - [Visual design system](DESIGN_SYSTEM.md) — midnight/forest foundation with restrained Irish tricolour accents and CICAN lime actions.
 - `robots.txt`, `sitemap.xml` and `favicon.svg` — initial crawler, sitemap and browser identity files.
