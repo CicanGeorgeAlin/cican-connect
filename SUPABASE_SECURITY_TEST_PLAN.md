@@ -167,3 +167,8 @@ The schema migration now revokes schema usage and all direct table/sequence priv
 ## 17. Least-privilege CI verification
 
 PostgreSQL 16 workflow **48924434410** completed successfully on 12 December 2026. Both migrations applied and the complete synthetic workflow test step passed after direct private-schema access was revoked from anon, authenticated and service_role, and direct service_role writes to the public provider projection were removed. The suite confirmed that the SECURITY DEFINER application workflows still operate, while service_role cannot directly read private applications, change active legal-document versions or write public directory rows. The Pages workflow **48924437978** also passed all deployment stages, including static smoke tests. These are local PostgreSQL role simulations and static-site tests, not validation of a live Supabase project.
+
+
+## 18. Server-managed reviewer policy version
+
+Reviewer decisions now compare the supplied policy version with a private, database-owner-managed active review-policy record. The reviewer RPC rejects missing configuration and stale or invented policy identifiers before changing application status or writing the audit event. The disposable PostgreSQL suite seeds a synthetic policy-v1 and verifies a reviewer cannot submit policy-old. This ensures the audit record cannot merely echo an arbitrary version supplied by the caller. The actual moderation policy and active version remain subject to founder approval and operational review.
