@@ -40,6 +40,28 @@ BEGIN
 END $$;
 RESET ROLE;
 
+-- Confirm the submission records the exact notice/terms versions and acknowledgement timestamps.
+DO $
+DECLARE
+  v_id uuid;
+  v_notice_version text;
+  v_terms_version text;
+  v_notice_at timestamptz;
+  v_terms_at timestamptz;
+  v_accuracy_at timestamptz;
+BEGIN
+  SELECT application_id INTO v_id FROM test_application_ids WHERE kind='a';
+  SELECT privacy_notice_version, provider_terms_version,
+         privacy_notice_acknowledged_at, provider_terms_accepted_at, accuracy_confirmed_at
+    INTO v_notice_version, v_terms_version, v_notice_at, v_terms_at, v_accuracy_at
+  FROM private.provider_applications WHERE id = v_id;
+  IF v_notice_version <> 'privacy-v1' OR v_terms_version <> 'terms-v1'
+     OR v_notice_at IS NULL OR v_terms_at IS NULL OR v_accuracy_at IS NULL THEN
+    RAISE EXCEPTION 'FAIL: notice/terms versions or acknowledgement timestamps were not persisted';
+  END IF;
+  RAISE NOTICE 'PASS: application stores notice/terms versions and acknowledgement timestamps';
+END $;
+
 -- Applicant B cannot withdraw Applicant A's application.
 SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000002';
 SET ROLE authenticated;
