@@ -183,6 +183,8 @@ BEGIN
 END $$;
 RESET ROLE;
 
+RESET request.jwt.claim.sub;
+
 -- Bootstrap senior moderators only through the trusted database-owner path.
 INSERT INTO private.reviewer_roles(user_id,role,assigned_by) VALUES
  ('00000000-0000-4000-8000-000000000004','senior_moderator',NULL),
@@ -819,6 +821,8 @@ BEGIN
     ELSE RAISE; END IF;
   END;
 END $$;
+
+RESET request.jwt.claim.sub;
 
 -- Founder/database-owner promotion and revocation are explicitly unattributed.
 UPDATE private.reviewer_roles SET role='senior_moderator'
