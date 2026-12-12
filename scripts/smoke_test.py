@@ -113,7 +113,7 @@ def main():
     require("No approved listings published yet." in directory_html, "directory preview explains the empty state honestly")
     require("does not send or store your search" in directory_html, "directory preview discloses local-only search behaviour")
     require('href="directory.html"' in html, "homepage links to the directory preview")
-    require("directory.html" in locations, "XML sitemap includes the directory preview")
+    require(SITE_URL + "directory.html" in locations, "XML sitemap includes the directory preview")
     print("CICAN CONNECT static release smoke checks passed.")
 
 if __name__ == "__main__":
