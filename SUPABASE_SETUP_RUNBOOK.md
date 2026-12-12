@@ -46,6 +46,7 @@ The repository contains:
 - supabase/migrations/0009_provider_publication_confirmation.sql
 - supabase/migrations/0010_provider_owned_profile_editing.sql
 - `0011_controlled_dublin_service_areas.sql` — constrains provider area declarations to the four documented Dublin local-authority identifiers.
+- `0012_provider_owned_service_catalogue.sql` — creates the controlled 73-service registry, catalogue versioning, and owner-scoped service/area declaration RPCs.
 - `0012_provider_owned_service_catalogue.sql` — creates 73 controlled service identifiers, catalogue versioning, owner-scoped service and area RPCs, pending-only declarations and private audit events.
 
 They are scaffolds, not a certified migration package. Have the SQL reviewed before execution. Apply them only to the disposable development project after confirming the target project and backup/export approach. Do not run them against a production or unrelated project.
