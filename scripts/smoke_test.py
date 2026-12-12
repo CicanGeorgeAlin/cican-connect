@@ -153,6 +153,10 @@ def main():
     require("price_currency text not null default 'EUR'" in schema_sql and "price_unit text" in schema_sql, "service pricing declares EUR and a unit")
     require("grant all on table private.review_events to service_role" not in schema_sql, "service role cannot update or delete audit events through table grants")
     require("SUPABASE_SECURITY_TEST_PLAN.md" in (ROOT / "README.md").read_text(encoding="utf-8"), "README indexes the Supabase security test plan")
+    require("SUPABASE_SETUP_RUNBOOK.md" in (ROOT / "README.md").read_text(encoding="utf-8"), "README indexes the Supabase setup runbook")
+    setup_runbook = (ROOT / "SUPABASE_SETUP_RUNBOOK.md").read_text(encoding="utf-8")
+    require("No Supabase project has been created or connected" in setup_runbook, "setup runbook states no backend project is connected")
+    require("synthetic" in setup_runbook.lower() and "Stop conditions" in setup_runbook, "setup runbook requires synthetic data and defines stop conditions")
     rpc_path = ROOT / "supabase" / "migrations" / "0002_application_workflow_rpcs.sql"
     require(rpc_path.is_file(), "application workflow RPC migration exists")
     rpc_sql = rpc_path.read_text(encoding="utf-8")
