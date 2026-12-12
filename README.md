@@ -97,3 +97,10 @@ Migration 0005 adds an append-only audit of independent-review configuration, fr
 
 
 The five-migration reviewer-control prototype passed PostgreSQL 16 integration workflow **48971513349** on 12 December 2026. The suite verified conflict declaration and reviewer exclusion, a separate reviewer proceeding, two-person approval for an explicitly flagged application, the requirement lock after first approval, private configuration audit immutability, service-role isolation and applicant withdrawal while waiting for second review. GitHub Pages deployment **48971513440** passed all static smoke checks and publication stages. These are synthetic local CI results only; the live Supabase backend remains unconnected and no real applications are accepted.
+
+
+## Reviewer authority hierarchy
+
+Migration 0006 gives the role names real, enforceable differences. Reviewers can move cases into review, request information, and recommend approval only when a separate second-review control is configured. Only senior moderators can make final approvals/refusals and complete second-review decisions. Senior moderators can grant or revoke ordinary reviewer access through authenticated RPCs, but cannot grant, promote, or revoke senior-moderator roles or change their own access. Initial senior-moderator bootstrap and later senior-role changes remain founder/database-owner controlled.
+
+The role audit no longer treats the mutable `assigned_by` field as proof of the actor. Authenticated RPC actions record `auth.uid()`; database-owner session changes with no authenticated user are marked `database_owner_session_unattributed`. The session database role is also recorded, but it does not identify the human using a shared SQL editor session. PostgreSQL 16 synthetic integration and Pages deployment results are recorded in the latest CI runs; these do not constitute live Supabase validation.
