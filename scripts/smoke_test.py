@@ -180,6 +180,11 @@ def main():
     workflow_tests = workflow_test_path.read_text(encoding="utf-8")
     require("cross-applicant withdrawal denied" in workflow_tests and "non-reviewer review RPC denied" in workflow_tests, "database integration tests cover applicant ownership and reviewer permissions")
     require("audit update trigger rejects mutation" in workflow_tests and "does not auto-publish" in workflow_tests, "database integration tests cover audit immutability and publication boundary")
+    require("applicant can withdraw own reviewable application" in workflow_tests, "database integration tests cover applicant self-withdrawal")
+    require("reviewer cannot review own application" in workflow_tests, "database integration tests prevent reviewer self-review")
+    require("arbitrary review status rejected" in workflow_tests, "database integration tests reject arbitrary review statuses")
+    require("anonymous visitor can read public directory projection" in workflow_tests and "anonymous visitor cannot write public directory" in workflow_tests, "database integration tests enforce public directory read-only access")
+    require("submission without accuracy confirmation denied" in workflow_tests and "submission without privacy notice version denied" in workflow_tests, "database integration tests enforce application confirmation and notice versions")
     require("Local PostgreSQL CI harness" in test_plan, "security plan documents the limits of local PostgreSQL integration")
     print("CICAN CONNECT static release smoke checks passed.")
 
