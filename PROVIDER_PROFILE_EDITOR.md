@@ -19,7 +19,7 @@ The first editing surface is deliberately narrow:
 
 The provider must not edit application status, reviewer notes, evidence outcomes, service approvals, service-area approvals, public trust labels, publication status, publication timestamps or public directory records.
 
-Services, pricing, service areas, public contact preferences, evidence and customer reviews require separate scoped workflows and must not be implied to be editable by this first RPC.
+Services, pricing and service areas now have separate scoped prototype RPCs in migration 0012; public contact preferences, evidence and customer reviews still require separate workflows.
 
 ## Permission and version rules
 
@@ -63,3 +63,10 @@ Migration `0010_provider_owned_profile_editing.sql` adds `public.update_own_prov
 The PostgreSQL 16 synthetic suite tests cross-applicant denial, stale-version denial, non-HTTPS rejection, a valid owner edit, version increment, actor/field audit metadata and the absence of a public directory record.
 
 This is not a live editor or a launch-ready backend. A production owner-scoped read endpoint, Supabase project configuration, privacy/legal review, independent SQL review, abuse controls and real-browser security testing remain blockers.
+
+
+## Separate service and coverage editor (migration 0012)
+
+The service workflow is documented in `PROVIDER_SERVICE_CATALOGUE.md`. It uses 73 stable IDs from the eight launch categories. The owner submits one service at a time with description, exclusions and a defined pricing type; numeric prices are EUR with an explicit unit. An independent `catalogue_version` prevents stale updates across both service and area changes. The separate area workflow allows explicit declaration or withdrawal of the four controlled Dublin local-authority areas. New or changed declarations remain private and pending; provider functions cannot write moderation fields or publish.
+
+This is database RPC scaffolding only. No provider-facing service editor, owner-scoped read API or live Supabase connection exists yet.
