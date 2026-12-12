@@ -41,6 +41,7 @@ The repository contains:
 - supabase/migrations/0004_independent_review_controls.sql
 - supabase/migrations/0005_independent_review_audit.sql
 - supabase/migrations/0006_reviewer_authority_hierarchy.sql
+- supabase/migrations/0007_independent_review_configuration_rpc.sql
 
 They are scaffolds, not a certified migration package. Have the SQL reviewed before execution. Apply them only to the disposable development project after confirming the target project and backup/export approach. Do not run them against a production or unrelated project.
 
@@ -49,6 +50,7 @@ The second migration creates authenticated RPCs:
 - review_provider_application — checks the server-managed reviewer role, prevents self-review/conflicted review, restricts triage to reviewers and final decisions to senior moderators, and enforces a second-review gate when configured.
 - withdraw_provider_application — lets an applicant withdraw only their own reviewable application, including while independent review is pending.
 - assign_reviewer_role / revoke_reviewer_role — senior moderators can grant or revoke ordinary reviewer access. They cannot create, promote, revoke or self-modify senior-moderator roles.
+- require_independent_application_review — senior moderators can require a second application review; the database trigger records auth.uid() and labels database-owner changes without a JWT as unattributed.
 
 These functions do not publish provider profiles. No public application UI or frontend connection has been built.
 
