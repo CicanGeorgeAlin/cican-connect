@@ -170,6 +170,17 @@ def main():
     require("provider_directory" not in rpc_sql, "application workflow RPCs do not publish public profiles")
     test_plan = (ROOT / "SUPABASE_SECURITY_TEST_PLAN.md").read_text(encoding="utf-8")
     require("Synthetic test identities" in test_plan and "Expected result" in test_plan, "security plan defines synthetic role tests and expected outcomes")
+    bootstrap_path = ROOT / "supabase" / "tests" / "bootstrap.sql"
+    workflow_test_path = ROOT / "supabase" / "tests" / "workflow.sql"
+    db_workflow_path = ROOT / ".github" / "workflows" / "database-tests.yml"
+    require(bootstrap_path.is_file() and workflow_test_path.is_file(), "ephemeral PostgreSQL bootstrap and integration tests exist")
+    require(db_workflow_path.is_file(), "database integration workflow exists")
+    db_workflow = db_workflow_path.read_text(encoding="utf-8")
+    require("postgres:16" in db_workflow and "0001_private_provider_schema.sql" in db_workflow and "0002_application_workflow_rpcs.sql" in db_workflow, "database workflow runs both migrations on PostgreSQL 16")
+    workflow_tests = workflow_test_path.read_text(encoding="utf-8")
+    require("cross-applicant withdrawal denied" in workflow_tests and "non-reviewer review RPC denied" in workflow_tests, "database integration tests cover applicant ownership and reviewer permissions")
+    require("audit update trigger rejects mutation" in workflow_tests and "does not auto-publish" in workflow_tests, "database integration tests cover audit immutability and publication boundary")
+    require("Local PostgreSQL CI harness" in test_plan, "security plan documents the limits of local PostgreSQL integration")
     print("CICAN CONNECT static release smoke checks passed.")
 
 if __name__ == "__main__":
