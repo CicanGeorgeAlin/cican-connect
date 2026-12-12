@@ -1280,3 +1280,33 @@ BEGIN
   RAISE NOTICE 'PASS: provider can edit own unpublished profile; version and audit updated; no publication occurred';
 END $$;
 RESET request.jwt.claim.sub;
+
+
+-- Controlled Dublin service-area vocabulary accepts only the four documented local authorities.
+DO $$
+DECLARE v_business uuid := (SELECT business_id FROM test_business_ids);
+BEGIN
+  IF (SELECT count(*) FROM private.service_area_taxonomy WHERE is_active) <> 4 THEN
+    RAISE EXCEPTION 'FAIL: expected four active controlled Dublin service areas';
+  END IF;
+  BEGIN
+    INSERT INTO private.service_areas(business_id,area_id,area_type,approval_status)
+    VALUES (v_business,'made_up_dublin_area','local_authority','pending');
+    RAISE EXCEPTION 'FAIL: an unregistered service area was accepted';
+  EXCEPTION WHEN foreign_key_violation THEN
+    RAISE NOTICE 'PASS: unregistered service area rejected by controlled taxonomy';
+  END;
+  INSERT INTO private.service_areas(
+    business_id,area_id,area_type,provider_confirmed_at,approval_status
+  ) VALUES (
+    v_business,'dublin_city','local_authority',now(),'pending'
+  );
+  IF NOT EXISTS (
+    SELECT 1 FROM private.service_areas
+    WHERE business_id=v_business AND area_id='dublin_city'
+      AND approval_status='pending' AND provider_confirmed_at IS NOT NULL
+  ) THEN
+    RAISE EXCEPTION 'FAIL: controlled service area declaration was not retained as pending';
+  END IF;
+  RAISE NOTICE 'PASS: valid Dublin area is recorded as pending, not approved';
+END $$;
