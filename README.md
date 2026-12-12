@@ -109,3 +109,10 @@ The role audit no longer treats the mutable `assigned_by` field as proof of the 
 
 
 The latest reviewer hierarchy code is in migration 0006. Ordinary reviewers can triage and request information; only senior moderators can make final approval/refusal decisions. A reviewer may recommend approval only when a separate independent-review gate is configured. Senior moderators can grant/revoke ordinary reviewer roles but cannot change senior-moderator roles through the application RPCs. Role audit entries use authenticated `auth.uid()` for RPC actions and explicitly mark database-owner changes without a JWT identity as unattributed.
+
+
+## Latest reviewer authority verification — 12 December 2026
+
+PostgreSQL 16 integration workflow **48972428952** passed: all six migrations applied and the full synthetic workflow test suite succeeded. The tests verify reviewer triage-only authority, senior-moderator final approval/refusal, independent second-review enforcement, controlled reviewer grant/revocation, denial of self-change and direct reviewer-role table mutation, authenticated actor attribution, and honest unattributed labelling for database-owner role changes. The test suite also retains the earlier application-consent, conflict-of-interest, audit immutability, applicant withdrawal and no-auto-publication checks.
+
+GitHub Pages deployment **48972438323** passed the static smoke suite, Pages configuration, artifact upload and publication. This remains a prototype with no live Supabase project, real provider records or live applications. The local CI results are not a production security certification.
