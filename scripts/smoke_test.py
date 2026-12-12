@@ -180,6 +180,7 @@ def main():
     db_workflow = db_workflow_path.read_text(encoding="utf-8")
     require("postgres:16" in db_workflow and "0001_private_provider_schema.sql" in db_workflow and "0002_application_workflow_rpcs.sql" in db_workflow, "database workflow runs both migrations on PostgreSQL 16")
     workflow_tests = workflow_test_path.read_text(encoding="utf-8")
+    require(workflow_tests.count("DO $") == workflow_tests.count("END $;") and "DO $\\n" not in workflow_tests and "END $;" not in workflow_tests, "database test blocks use valid matching PostgreSQL delimiters")
     require("cross-applicant withdrawal denied" in workflow_tests and "non-reviewer review RPC denied" in workflow_tests, "database integration tests cover applicant ownership and reviewer permissions")
     require("audit update trigger rejects mutation" in workflow_tests and "does not auto-publish" in workflow_tests, "database integration tests cover audit immutability and publication boundary")
     require("applicant can withdraw own reviewable application" in workflow_tests, "database integration tests cover applicant self-withdrawal")
