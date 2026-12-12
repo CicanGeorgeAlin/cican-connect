@@ -162,3 +162,8 @@ PostgreSQL 16 workflow **48924288063** completed successfully on 12 December 202
 ## 16. Least-privilege service-role boundary
 
 The schema migration now revokes schema usage and all direct table/sequence privileges on the private schema from anon, authenticated and service_role. The current SECURITY DEFINER RPCs execute in the database-owner context and perform their own authentication, ownership or reviewer-role checks. The service_role retains read-only access to the public provider projection but no direct write grant; future publication must be implemented as a reviewed, audited transaction rather than a broad service-role table write. CI checks that service_role cannot read private applications or insert directly into the public directory. This is a local PostgreSQL role simulation; validate exact Supabase grants and function ownership in a dedicated project before any live data.
+
+
+## 17. Least-privilege CI verification
+
+PostgreSQL 16 workflow **48924434410** completed successfully on 12 December 2026. Both migrations applied and the complete synthetic workflow test step passed after direct private-schema access was revoked from anon, authenticated and service_role, and direct service_role writes to the public provider projection were removed. The suite confirmed that the SECURITY DEFINER application workflows still operate, while service_role cannot directly read private applications, change active legal-document versions or write public directory rows. The Pages workflow **48924437978** also passed all deployment stages, including static smoke tests. These are local PostgreSQL role simulations and static-site tests, not validation of a live Supabase project.
