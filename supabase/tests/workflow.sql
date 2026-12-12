@@ -41,7 +41,7 @@ END $$;
 RESET ROLE;
 
 -- Confirm the submission records the exact notice/terms versions and acknowledgement timestamps.
-DO $
+DO $$
 DECLARE
   v_id uuid;
   v_notice_version text;
@@ -60,7 +60,7 @@ BEGIN
     RAISE EXCEPTION 'FAIL: notice/terms versions or acknowledgement timestamps were not persisted';
   END IF;
   RAISE NOTICE 'PASS: application stores notice/terms versions and acknowledgement timestamps';
-END $;
+END $$;
 
 -- Applicant B cannot withdraw Applicant A's application.
 SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000002';
