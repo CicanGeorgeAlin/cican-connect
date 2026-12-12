@@ -29,7 +29,7 @@ RESET ROLE;
 
 -- The service role has no direct access to private application data.
 SET ROLE service_role;
-DO $
+DO $$
 BEGIN
   BEGIN
     PERFORM 1 FROM private.provider_applications;
@@ -44,7 +44,7 @@ BEGIN
   EXCEPTION WHEN insufficient_privilege THEN
     RAISE NOTICE 'PASS: service role cannot directly write public directory';
   END;
-END $;
+END $$;
 RESET ROLE;
 
 -- Even the server service role cannot change the active legal-document versions.
