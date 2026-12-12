@@ -43,6 +43,8 @@ as $$
 declare
   v_user_id uuid := auth.uid();
   v_application_id uuid;
+  v_active_privacy_version text;
+  v_active_terms_version text;
 begin
   if v_user_id is null then
     raise exception 'Authentication required';
@@ -63,6 +65,18 @@ begin
   if p_privacy_notice_version is null or length(trim(p_privacy_notice_version)) not between 1 and 40
      or p_provider_terms_version is null or length(trim(p_provider_terms_version)) not between 1 and 40 then
     raise exception 'Current privacy notice and provider terms versions are required';
+  end if;
+  select privacy_notice_version, provider_terms_version
+    into v_active_privacy_version, v_active_terms_version
+  from private.active_application_documents
+  where config_key = 'active';
+
+  if not found then
+    raise exception 'Provider application documents are not configured';
+  end if;
+  if trim(p_privacy_notice_version) <> v_active_privacy_version
+     or trim(p_provider_terms_version) <> v_active_terms_version then
+    raise exception 'Privacy notice or provider terms version is not current';
   end if;
   if p_privacy_notice_acknowledged is distinct from true then
     raise exception 'Privacy notice acknowledgement is required';
