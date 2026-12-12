@@ -177,3 +177,12 @@ Reviewer decisions now compare the supplied policy version with a private, datab
 ## 19. Reviewer policy version CI result
 
 PostgreSQL 16 workflow **48924575673** completed successfully on 12 December 2026. Both migrations applied and the complete synthetic workflow suite passed, including rejection of a reviewer decision that supplies a stale or invented policy version. The active reviewer-policy version is stored in a private, database-owner-managed record; the decision RPC checks it before changing application status or writing the audit event. Pages workflow **48924575652** also passed all static smoke checks and deployment stages. This remains local CI evidence, not live Supabase validation or approval of the real moderation policy.
+
+
+## 20. Reviewer role administration and audit
+
+Migration 0003 adds a private reviewer-role event table and a database trigger that records reviewer-role assignment, change and revocation. Each event stores the affected user UUID, event type, old/new role, an actor UUID when available (the authenticated user or the supplied database-owner assignment field), the database session role, and timestamp. The log has no browser/service-role grants and rejects UPDATE/DELETE. The role table remains manually provisioned by a database owner; there is no self-service role-assignment RPC. Database-session identity is not proof of the human operator when a shared administrative connection is used, and a manually supplied assigned_by value is not independently authenticated. Production administration therefore still requires named individual access, MFA, restricted database-owner access and an independently reviewable administrative audit trail.
+
+The current review RPC treats `reviewer` and `senior_moderator` identically. The senior_moderator label does not yet confer a distinct permission set and must not be used to imply stronger authority. A future role hierarchy must be explicitly specified and tested before production.
+
+The disposable PostgreSQL workflow must apply migrations 0001, 0002 and 0003 and test role assignment, role change, revocation and append-only role audit behaviour. These tests are not evidence of live Supabase dashboard identity, role provisioning or production audit coverage.
