@@ -111,12 +111,17 @@ Do not work around a failed security test by granting broad access. Fix the desi
 
 ## 9. Current state
 
-- Account: not connected.
-- Project: not created.
-- Migrations: committed to GitHub only; not executed.
+- Founder-controlled Supabase organisation: available.
+- Disposable development project: `cican-connect-dev`, created and shown as Healthy in the founder's dashboard on 12 December 2026; dashboard shows region `eu-west-1` and Nano compute.
+- Project URL: visible in the founder's dashboard; do not copy credentials or secret keys into this repository or chat.
+- GitHub repository connection: not configured.
+- Migrations: committed to GitHub only; not executed in Supabase.
+- Live API/schema exposure settings: not yet inspected or verified.
 - Test users: none created.
 - Real provider applications: not accepted.
 - Public provider listings: none.
+
+The project creation does not change the scaffold status of the migrations. Before any SQL is run, inspect project API exposure settings, confirm a safe export/restore approach, and complete an independent review of the full migration set. Use synthetic identities and fictional records only.
 
 
 ## Reviewer access lifecycle
