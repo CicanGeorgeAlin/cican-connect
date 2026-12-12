@@ -1,6 +1,6 @@
 # CICAN CONNECT
 
-**Dublin, sorted.** A free-to-explore, evidence-led local services discovery platform.
+**DUBLIN, SORTED.** A free-to-explore, evidence-led local services discovery platform.
 
 Founder: CICAN GEORGE ALIN  
 Launch market: Dublin, Ireland  
@@ -16,12 +16,17 @@ Repository: https://github.com/CicanGeorgeAlin/cican-connect
 - Accessible, mobile-first, lightweight progressive enhancement.
 
 ## Current release
-The initial static homepage introduces the brand, service taxonomy, trust principles and a client-side category search. It intentionally does not display invented provider profiles or claim checks that have not occurred.
+The initial static homepage introduces the brand, eight service families, trust principles and a client-side category search. It intentionally does not display invented provider profiles or claim checks that have not occurred.
+
+## Product documents
+- [Product specification](PRODUCT_SPEC.md) — promise, MVP boundaries, trust model, privacy/legal gates and success measures.
+- [Dublin service taxonomy](SERVICE_TAXONOMY.md) — categories, subcategories, risk gates and supply-acquisition priorities.
+- [Competitor research](COMPETITOR_RESEARCH.md) — dated public-source desk review of YourPro, FindPro, OnlineTradesmen.ie, StarOfService and IrishServices.ie.
 
 ## Roadmap
-1. Competitor and product research.
-2. Brand, accessibility and UX system.
-3. Searchable Dublin service taxonomy.
+1. Competitor and product research — desk research and product specification documented; deeper browser-level UX audit remains.
+2. Brand, accessibility and UX system — initial responsive homepage committed; formal accessibility testing remains.
+3. Searchable Dublin service taxonomy — working taxonomy documented; category demand still needs validation.
 4. Provider onboarding and evidence workflow.
 5. Secure backend, moderation and privacy controls.
 6. Customer enquiries and provider responses.
@@ -32,8 +37,10 @@ The initial static homepage introduces the brand, service taxonomy, trust princi
 11. Security, legal and performance testing.
 12. Controlled launch and ongoing monitoring.
 
-## Deploy
-Enable GitHub Pages in repository Settings, then Pages, then Deploy from a branch, select main and root. Expected URL: https://cicangeorgealin.github.io/cican-connect/.
+## Deploy and status
+GitHub Pages is configured through repository Settings → Pages → Deploy from a branch → `main` → `/(root)`. Expected URL: https://cicangeorgealin.github.io/cican-connect/.
+
+The repository files are committed on `main`. The live Pages URL has not yet been independently confirmed reachable in the current verification environment; do not treat a successful GitHub commit as proof of a successful public deployment.
 
 ## Important
-This is an early prototype, not yet a live transactional marketplace. Do not collect sensitive personal information or publish provider verification claims until backend, consent, security, moderation and legal workflows have been implemented and tested.
+This is an early prototype, not a live transactional marketplace. It currently has no backend, user accounts, provider database, customer enquiry storage, payments or operational verification workflow. Do not collect sensitive personal information or publish provider verification claims until the relevant legal, consent, security and moderation workflows have been implemented and tested.
