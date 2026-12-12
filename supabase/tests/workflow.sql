@@ -249,6 +249,20 @@ BEGIN
       RAISE NOTICE 'PASS: ordinary reviewer cannot revoke reviewer roles';
     ELSE RAISE; END IF;
   END;
+  BEGIN
+    UPDATE private.reviewer_roles SET role='senior_moderator'
+    WHERE user_id='00000000-0000-4000-8000-000000000003';
+    RAISE EXCEPTION 'FAIL: ordinary reviewer directly promoted themselves';
+  EXCEPTION WHEN insufficient_privilege THEN
+    RAISE NOTICE 'PASS: ordinary reviewer cannot directly change role table';
+  END;
+  BEGIN
+    DELETE FROM private.reviewer_roles
+    WHERE user_id='00000000-0000-4000-8000-000000000005';
+    RAISE EXCEPTION 'FAIL: ordinary reviewer directly revoked another role';
+  EXCEPTION WHEN insufficient_privilege THEN
+    RAISE NOTICE 'PASS: ordinary reviewer cannot directly delete role records';
+  END;
 END $$;
 RESET ROLE;
 
