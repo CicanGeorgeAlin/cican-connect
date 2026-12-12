@@ -684,26 +684,84 @@ SELECT 'independent', public.submit_provider_application(
   'Synthetic Independent Approval Case','sole_trader','Owner','independent@example.invalid','privacy-v1','terms-v1',true,true,true);
 RESET ROLE;
 
-INSERT INTO private.application_review_controls(
-  application_id,requires_independent_approval,requirement_reason_code,configured_by
-)
-SELECT application_id,true,'founder_or_family_connection','00000000-0000-4000-8000-000000000004'
-FROM test_application_ids WHERE kind='independent';
+-- Ordinary reviewers cannot impose an independent-review requirement.
+SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000005';
+SET ROLE authenticated;
+DO $$
+DECLARE v_id uuid;
+BEGIN
+  SELECT application_id INTO v_id FROM test_application_ids WHERE kind='independent';
+  BEGIN
+    PERFORM public.require_independent_application_review(v_id,'founder_or_family_connection');
+    RAISE EXCEPTION 'FAIL: ordinary reviewer configured independent review';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM = 'Senior moderator permission required' THEN
+      RAISE NOTICE 'PASS: independent-review configuration requires senior moderator';
+    ELSE RAISE; END IF;
+  END;
+END $$;
+RESET ROLE;
+
+-- A senior moderator configures the requirement through the authenticated RPC.
+SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000004';
+SET ROLE authenticated;
+SELECT public.require_independent_application_review(
+  (SELECT application_id FROM test_application_ids WHERE kind='independent'),
+  'founder_or_family_connection'
+);
+RESET ROLE;
 
 DO $$
-DECLARE v_count integer; v_reason text; v_actor uuid;
+DECLARE
+  v_count integer;
+  v_reason text;
+  v_configured_by uuid;
+  v_actor uuid;
+  v_source text;
 BEGIN
   SELECT count(*) INTO v_count
   FROM private.application_review_control_events
   WHERE application_id=(SELECT application_id FROM test_application_ids WHERE kind='independent');
-  SELECT requirement_reason_code,configured_by INTO v_reason,v_actor
+  SELECT requirement_reason_code,configured_by,actor_id,actor_identity_source
+    INTO v_reason,v_configured_by,v_actor,v_source
   FROM private.application_review_control_events
   WHERE application_id=(SELECT application_id FROM test_application_ids WHERE kind='independent');
   IF v_count <> 1 OR v_reason <> 'founder_or_family_connection'
-     OR v_actor <> '00000000-0000-4000-8000-000000000004' THEN
-    RAISE EXCEPTION 'FAIL: independent review configuration audit missing';
+     OR v_configured_by <> '00000000-0000-4000-8000-000000000004'
+     OR v_actor <> '00000000-0000-4000-8000-000000000004'
+     OR v_source <> 'authenticated_user' THEN
+    RAISE EXCEPTION 'FAIL: independent-review configuration actor audit missing';
   END IF;
-  RAISE NOTICE 'PASS: independent review configuration is audited';
+  RAISE NOTICE 'PASS: independent-review configuration records authenticated senior moderator';
+END $$;
+
+-- A database-owner session cannot forge a human identity through configured_by.
+SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000001';
+SET ROLE authenticated;
+INSERT INTO test_application_ids
+SELECT 'owner-config', public.submit_provider_application(
+  'Synthetic Owner Config Audit Case','sole_trader','Owner','owner-config@example.invalid','privacy-v1','terms-v1',true,true,true);
+RESET ROLE;
+RESET request.jwt.claim.sub;
+
+INSERT INTO private.application_review_controls(
+  application_id,requires_independent_approval,requirement_reason_code,configured_by
+)
+SELECT application_id,true,'manual_owner_test','00000000-0000-4000-8000-000000000004'
+FROM test_application_ids WHERE kind='owner-config';
+
+DO $$
+DECLARE v_configured_by uuid; v_actor uuid; v_source text;
+BEGIN
+  SELECT configured_by,actor_id,actor_identity_source
+    INTO v_configured_by,v_actor,v_source
+  FROM private.application_review_control_events
+  WHERE application_id=(SELECT application_id FROM test_application_ids WHERE kind='owner-config');
+  IF v_configured_by IS NOT NULL OR v_actor IS NOT NULL
+     OR v_source <> 'database_owner_session_unattributed' THEN
+    RAISE EXCEPTION 'FAIL: database-owner supplied UUID was treated as authenticated actor';
+  END IF;
+  RAISE NOTICE 'PASS: database-owner supplied actor UUID is not trusted';
 END $$;
 
 -- First senior moderator records a provisional approval; application is not finally approved.
@@ -802,11 +860,13 @@ SELECT 'withdraw-pending', public.submit_provider_application(
   'Synthetic Pending Withdrawal Case','sole_trader','Owner','pending-withdraw@example.invalid','privacy-v1','terms-v1',true,true,true);
 RESET ROLE;
 
-INSERT INTO private.application_review_controls(
-  application_id,requires_independent_approval,requirement_reason_code,configured_by
-)
-SELECT application_id,true,'founder_or_family_connection','00000000-0000-4000-8000-000000000004'
-FROM test_application_ids WHERE kind='withdraw-pending';
+SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000004';
+SET ROLE authenticated;
+SELECT public.require_independent_application_review(
+  (SELECT application_id FROM test_application_ids WHERE kind='withdraw-pending'),
+  'founder_or_family_connection'
+);
+RESET ROLE;
 
 SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000003';
 SET ROLE authenticated;
