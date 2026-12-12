@@ -86,3 +86,8 @@ Reviewer decisions now also require the server-managed active review-policy vers
 
 
 Reviewer-role administration now has a private append-only audit log. PostgreSQL 16 workflow **48935538003** passed on 12 December 2026: all three migrations applied and synthetic tests verified assignment, role change, revocation and rejection of audit UPDATE/DELETE. The same run also confirmed that service_role cannot read or directly assign reviewer roles or read their audit history. Pages deployment **48935538062** passed all static smoke checks and publication stages. These are local CI tests only; role provisioning remains manual and database-owner controlled, and shared administrative sessions do not independently identify the human operator.
+
+
+## Reviewer conflict and independent approval controls
+
+Migration 0004 adds private reviewer conflict declarations and a two-person approval gate for applications explicitly flagged by a database owner. A reviewer who declares a conflict cannot act on that application. For a flagged approval, the first reviewer can only move the case to pending_independent_review; a distinct, unconflicted reviewer must make the final approval/decline decision. Both reviewer identities are recorded. The feature does not publish a public provider profile, and the control is not active automatically for every application. It remains a prototype pending independent SQL/security review and live-backend validation.
