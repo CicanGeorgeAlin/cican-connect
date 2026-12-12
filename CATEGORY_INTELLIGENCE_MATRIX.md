@@ -39,11 +39,11 @@ Scores use a 1–5 scale, where 1 = weak/complex and 5 = strong/simple. Weighted
 | Cleaning & maintenance | 4 | 5 | 4 | 5 | 5 | 3 | **4.45** |
 | Gardens & outdoor services (routine maintenance only) | 4 | 4 | 4 | 4 | 4 | 3 | **3.90** |
 | Home & property — handyman/furniture assembly only | 5 | 4 | 3 | 3 | 4 | 4 | **3.80** |
-| Building trades — painting/decorating only | 3 | 4 | 4 | 4 | 4 | 3 | **3.75** |
+| Building trades — painting/decorating only | 3 | 4 | 4 | 4 | 4 | 3 | **3.70** |
 | Moving & transport — ordinary removals/delivery | 3 | 3 | 3 | 3 | 3 | 3 | **3.00** |
-| Business & digital services | 3 | 3 | 4 | 4 | 4 | 2 | **3.40** |
+| Business & digital services | 3 | 3 | 4 | 4 | 4 | 2 | **3.45** |
 | Vehicle services | 4 | 3 | 3 | 2 | 3 | 2 | **2.85** |
-| Events & creative services | 2 | 3 | 3 | 4 | 2 | 3 | **2.85** |
+| Events & creative services | 2 | 3 | 3 | 4 | 2 | 3 | **2.90** |
 
 **Interpretation:** Cleaning ranks first because the service scope and price units can be made relatively understandable and the evidence path is comparatively straightforward. Routine garden maintenance is a practical second category if tree surgery, pesticide application and waste collection are kept separate. Handyman/furniture assembly offers a useful everyday customer problem, but only with explicit task exclusions and no implied authorisation for regulated work. Painting/decorating is a credible reserve.
 
