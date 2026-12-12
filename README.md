@@ -163,3 +163,10 @@ See [`DUBLIN_SERVICE_AREA_TAXONOMY.md`](DUBLIN_SERVICE_AREA_TAXONOMY.md) and mig
 ## Controlled Dublin service-area validation — 12 December 2026
 
 PostgreSQL 16 integration workflow **48976786707** passed: all twelve migrations applied and the complete synthetic workflow suite succeeded. The new checks reject an unregistered area identifier and confirm that a valid Dublin City declaration remains pending rather than approved. GitHub Pages deployment **48976786689** passed the static smoke tests and publication stages for the migration/workflow update. This is a local synthetic database test; no live Supabase project, provider coverage or provider-facing submission flow is active.
+
+
+## Interactive provider service editor preview — 12 December 2026
+
+The new [provider service editor preview](provider-service-editor-preview.html) provides a local-only interactive demonstration of the 73 controlled launch services, per-service descriptions and exclusions, four explicit Dublin service areas, and the four pricing formats. Draft entries remain in page memory only and are cleared when the page is refreshed or closed. The preview does not collect, store, upload or submit information and is not connected to Supabase. It is linked from the [provider workflow overview](provider-workflow-preview.html).
+
+PostgreSQL 16 integration workflow [48977464365](https://github.com/CicanGeorgeAlin/cican-connect/actions/runs/48977464365) passed on 12 December 2026: all twelve migrations applied, the controlled registry count check confirmed 73 active services and four active Dublin areas, and the complete synthetic role/workflow/affirmative acceptance integration test step passed. GitHub Pages deployment [48977464424](https://github.com/CicanGeorgeAlin/cican-connect/actions/runs/48977464424) also passed the static website smoke tests, artifact upload and publication. These are local synthetic database and static-site checks, not a live Supabase test or production security certification.
