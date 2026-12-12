@@ -252,3 +252,14 @@ The synthetic PostgreSQL suite tests that ordinary reviewers cannot configure th
 PostgreSQL 16 integration workflow **48972657771** completed successfully on 12 December 2026. All seven migrations applied, including migration 0007, and the complete synthetic workflow integration suite passed. The new cases verified that an ordinary reviewer cannot configure a second-review requirement; an authenticated senior moderator can configure it through the dedicated RPC; the audit event records that moderator as actor; and a database-owner session cannot forge a human identity by supplying a UUID in configured_by. Database-owner changes without auth.uid() are recorded with NULL actor/configured_by and actor_identity_source=database_owner_session_unattributed. The suite also retained the earlier checks for requirement locking after first approval, append-only audit history, service-role isolation, reviewer permissions, conflict declarations, applicant withdrawal and no automatic publication.
 
 GitHub Pages deployment **48972727681** completed successfully. The static smoke suite, Pages configuration, artifact upload and publication all passed. These remain synthetic local PostgreSQL 16 and static-site CI results, not tests against a live Supabase project. No real provider applications or customer data are collected.
+
+
+## 29. Reviewer access lifecycle — migration 0008
+
+Migration 0008 adds `access_status` (active/suspended) and optional `expires_at` to reviewer roles. The authorization helper returns true only for the required role when it is active and its expiry is absent or still in the future. The reviewer decision RPC, conflict-declaration RPC, reviewer administration RPCs and independent-review configuration RPC now enforce this condition.
+
+Senior moderators can suspend or reinstate ordinary reviewers with mandatory reason codes. Self-suspension/reinstatement is blocked, and senior-moderator role lifecycle remains founder/database-owner controlled. An expired role cannot be reinstated; a new time-limited grant is required. Existing revoke remains a hard removal with append-only audit.
+
+The reviewer-role audit now records access status and expiry before/after changes. Authenticated actions are attributed using auth.uid(); database-owner changes without an authenticated identity are explicitly marked unattributed. Expiry is enforced at authorization time; there is no scheduled job required to deactivate an expired account.
+
+Synthetic tests cover a time-limited grant, immediate suspension, denial of application review and conflict declaration while suspended, reinstatement, expiry denial, and honest audit attribution. These checks are pending the PostgreSQL 16 CI run for migration 0008 and must not be described as passed until the run completes. No live Supabase project is connected.
