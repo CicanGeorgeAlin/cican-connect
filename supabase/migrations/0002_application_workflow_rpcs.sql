@@ -48,7 +48,7 @@ begin
   if p_business_name is null or length(trim(p_business_name)) not between 1 and 160 then
     raise exception 'Business name is required and must be 1–160 characters';
   end if;
-  if p_business_type not in ('sole_trader','partnership','company','other') then
+  if p_business_type is null or p_business_type not in ('sole_trader','partnership','company','other') then
     raise exception 'Invalid business type';
   end if;
   if p_applicant_role is null or length(trim(p_applicant_role)) not between 1 and 120 then
@@ -116,7 +116,7 @@ begin
   ) then
     raise exception 'Reviewer permission required';
   end if;
-  if p_new_status not in ('under_review','needs_information','approved_limited','declined') then
+  if p_new_status is null or p_new_status not in ('under_review','needs_information','approved_limited','declined') then
     raise exception 'Invalid review status';
   end if;
   if p_reason_code is null or length(trim(p_reason_code)) not between 2 and 80 then
