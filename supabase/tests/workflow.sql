@@ -165,6 +165,10 @@ BEGIN
 END $$;
 RESET ROLE;
 
+SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000002';
+SET ROLE authenticated;
+DO $$
+BEGIN
   BEGIN
     PERFORM public.submit_provider_application(
       'Invalid Synthetic Business','sole_trader','Owner','b@example.invalid','privacy-v1','terms-v1',false,true,true
@@ -189,6 +193,9 @@ RESET ROLE;
       RAISE;
     END IF;
   END;
+END $$;
+RESET ROLE;
+
 -- The reviewer cannot review an application submitted by the same account.
 SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000003';
 SET ROLE authenticated;
