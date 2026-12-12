@@ -149,7 +149,7 @@ INSERT INTO private.reviewer_roles(user_id,role)
 VALUES ('00000000-0000-4000-8000-000000000003','reviewer','00000000-0000-4000-8000-000000000004');
 
 -- Assignment creates a private audit event with subject, role and session context.
-DO $
+DO $$
 DECLARE v_count integer; v_actor uuid; v_session text;
 BEGIN
   SELECT count(*) INTO v_count
@@ -164,7 +164,7 @@ BEGIN
     RAISE EXCEPTION 'FAIL: reviewer assignment audit record missing or incomplete';
   END IF;
   RAISE NOTICE 'PASS: reviewer assignment is recorded with assigning actor and database session';
-END $;
+END $$;
 
 -- A reviewer cannot stamp a decision with an outdated or invented policy version.
 SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000003';
@@ -461,7 +461,7 @@ END $$;
 UPDATE private.reviewer_roles
 SET role='senior_moderator'
 WHERE user_id='00000000-0000-4000-8000-000000000003';
-DO $
+DO $$
 DECLARE v_count integer;
 BEGIN
   SELECT count(*) INTO v_count FROM private.reviewer_role_events
@@ -469,11 +469,11 @@ BEGIN
     AND event_type='role_updated' AND previous_role='reviewer' AND new_role='senior_moderator';
   IF v_count <> 1 THEN RAISE EXCEPTION 'FAIL: reviewer role change was not audited'; END IF;
   RAISE NOTICE 'PASS: reviewer role change is audited';
-END $;
+END $$;
 
 DELETE FROM private.reviewer_roles
 WHERE user_id='00000000-0000-4000-8000-000000000003';
-DO $
+DO $$
 DECLARE v_count integer;
 BEGIN
   SELECT count(*) INTO v_count FROM private.reviewer_role_events
@@ -501,6 +501,6 @@ BEGIN
       RAISE;
     END IF;
   END;
-END $;
+END $$;
 
 SELECT 'CICAN CONNECT PostgreSQL integration checks passed.' AS result;
