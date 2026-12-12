@@ -25,6 +25,13 @@ create table if not exists private.active_application_documents (
   updated_at timestamptz not null default now()
 );
 
+-- Active reviewer policy version is maintained by the database owner.
+create table if not exists private.active_review_policy (
+  config_key text primary key default 'active' check (config_key = 'active'),
+  policy_version text not null check (length(trim(policy_version)) between 1 and 40),
+  updated_at timestamptz not null default now()
+);
+
 create table if not exists private.provider_applications (
   id uuid primary key default gen_random_uuid(),
   applicant_user_id uuid not null references auth.users(id) on delete restrict,
@@ -145,7 +152,7 @@ do $$
 declare t text;
 begin
   foreach t in array array[
-    'reviewer_roles','active_application_documents','provider_applications','business_profiles',
+    'reviewer_roles','active_application_documents','active_review_policy','provider_applications','business_profiles',
     'service_offerings','service_areas','claim_checks','review_events'
   ] loop
     execute format('alter table private.%I enable row level security', t);
