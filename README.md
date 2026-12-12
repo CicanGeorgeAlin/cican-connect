@@ -25,6 +25,7 @@ The static homepage introduces the Irish-inspired brand, eight launch service fa
 - [Provider onboarding](PROVIDER_ONBOARDING.md) — free application flow, minimum data, evidence review, moderation and privacy gates.
 - [Provider data model](PROVIDER_DATA_MODEL.md) — database-neutral schema, public/private boundaries, access controls, evidence lifecycle and pre-launch security tests.
 - [Provider evidence matrix](PROVIDER_EVIDENCE_MATRIX.md) — Dublin service-by-service legal gates, proportionate evidence, public labels and official Irish sources.
+- [Provider acquisition plan](PROVIDER_ACQUISITION_PLAN.md) — free-first founding-provider proposition, opt-in Dublin recruitment channels, interview plan and pilot scorecard.
 - [Competitor research](COMPETITOR_RESEARCH.md) — dated public-source desk review of YourPro, FindPro, OnlineTradesmen.ie, StarOfService and IrishServices.ie.
 - [Visual design system](DESIGN_SYSTEM.md) — midnight/forest foundation with restrained Irish tricolour accents and CICAN lime actions.
 - `robots.txt`, `sitemap.xml` and `favicon.svg` — initial crawler, sitemap and browser identity files.
