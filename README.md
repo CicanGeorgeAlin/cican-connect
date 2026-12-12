@@ -33,6 +33,7 @@ The static homepage introduces the Irish-inspired brand, eight service families 
 - [Category intelligence matrix](CATEGORY_INTELLIGENCE_MATRIX.md) — provisional eight-category scoring, first-pilot recommendation and evidence gates.
 - [First MVP blueprint](MVP_BLUEPRINT.md) — first directory scope, user journeys, architecture boundaries, privacy/security gates and delivery stages.
 - [Directory preview](directory.html) — interactive service and Dublin-area selector with a clearly disclosed no-live-listings state.
+- [Provider profile preview](provider-profile-preview.html) — fictional, visibly labelled demonstration of service scope, pricing, evidence and contact fields.
 - [Competitor research](COMPETITOR_RESEARCH.md) — dated public-source desk review of YourPro, FindPro, OnlineTradesmen.ie, StarOfService and IrishServices.ie.
 - [Visual design system](DESIGN_SYSTEM.md) — midnight/forest foundation with restrained Irish tricolour accents and CICAN lime actions.
 - `robots.txt`, `sitemap.xml` and `favicon.svg` — initial crawler, sitemap and browser identity files.
