@@ -149,7 +149,8 @@ Do not publish performance claims until sample size, period and method are discl
 ## 11. Current implementation status
 
 - Public GitHub repository exists: https://github.com/CicanGeorgeAlin/cican-connect
-- Static homepage and README are committed on `main`.
-- Current homepage is a front-end prototype only.
+- Static homepage, README and product, design, competitor and search-taxonomy documents are committed on `main`.
+- Homepage service categories match the eight launch families; client-side search matches category terms and selected common aliases.
+- Current homepage is a front-end prototype only; it has no live provider records, area filters, availability search or server-side search.
 - GitHub Pages deployment has not yet been independently confirmed as reachable.
 - No backend, accounts, provider database, enquiry storage, payment system or verification workflow is live.
