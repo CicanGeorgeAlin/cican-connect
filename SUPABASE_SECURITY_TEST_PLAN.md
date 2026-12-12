@@ -263,3 +263,6 @@ Senior moderators can suspend or reinstate ordinary reviewers with mandatory rea
 The reviewer-role audit now records access status and expiry before/after changes. Authenticated actions are attributed using auth.uid(); database-owner changes without an authenticated identity are explicitly marked unattributed. Expiry is enforced at authorization time; there is no scheduled job required to deactivate an expired account.
 
 Synthetic tests cover a time-limited grant, immediate suspension, denial of application review and conflict declaration while suspended, reinstatement, expiry denial, and honest audit attribution. These checks are pending the PostgreSQL 16 CI run for migration 0008 and must not be described as passed until the run completes. No live Supabase project is connected.
+
+
+Migration 0008 validation summary: grant with future expiry passed; suspended reviewer could not review or declare conflicts; senior moderator reinstatement passed; expired reviewer could not review or declare conflicts; suspension, reinstatement and expiry audit events passed; expiry actor attribution was correctly marked unattributed for the database-owner test operation. Full workflow **48973589572** passed.
