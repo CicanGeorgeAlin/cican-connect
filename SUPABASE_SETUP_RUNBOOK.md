@@ -43,6 +43,7 @@ The repository contains:
 - supabase/migrations/0006_reviewer_authority_hierarchy.sql
 - supabase/migrations/0007_independent_review_configuration_rpc.sql
 - supabase/migrations/0008_reviewer_access_lifecycle.sql
+- supabase/migrations/0009_provider_publication_confirmation.sql
 
 They are scaffolds, not a certified migration package. Have the SQL reviewed before execution. Apply them only to the disposable development project after confirming the target project and backup/export approach. Do not run them against a production or unrelated project.
 
@@ -118,3 +119,12 @@ Do not work around a failed security test by granting broad access. Fix the desi
 ## Reviewer access lifecycle
 
 Migration 0008 is included in the disposable PostgreSQL 16 CI sequence. A reviewer grant may include a future expiry timestamp. Senior moderators can suspend/reinstate ordinary reviewers with a reason code. All reviewer actions check that the role is active and not expired. An expired role must be granted afresh rather than reinstated. Role status/expiry changes are included in the private audit history. The latest synthetic validation is PostgreSQL workflow 48973589572 (passed) and Pages deployment 48973589561 (passed), 12 December 2026. Do not treat these as live Supabase production tests.
+
+
+## Version-specific provider publication confirmation (migration 0009)
+
+Migration 0009 adds a monotonically increasing public-profile version and a private confirmation record keyed to the exact version. Only the authenticated applicant who owns an application already marked approved_limited can confirm that current version. A material edit to the public display name, description, business name or website increments the version, so an earlier confirmation cannot authorise the changed profile.
+
+This RPC records provider intent only. It does not approve the profile, create a public directory record, or replace independent reviewer publication approval. The confirmation table is private, append-only from the application interface, and unavailable for direct browser/service-role access. The disposable PostgreSQL CI suite tests valid confirmation, version invalidation, stale-confirmation rejection and the no-auto-publication boundary.
+
+Do not execute this scaffold against a live project until the full migration set, legal documents, privacy controls and independent SQL review have been approved.
