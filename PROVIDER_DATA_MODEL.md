@@ -292,3 +292,14 @@ Do not choose arbitrary retention periods in code. Set them only after a purpose
 - Applicable platform, consumer and regulated-service legal obligations.
 
 These require evidence and operational decisions; they must not be guessed or silently encoded.
+
+## 8. Supabase prototype mapping
+
+The first private-first SQL scaffold is stored at [`supabase/migrations/0001_private_provider_schema.sql`](supabase/migrations/0001_private_provider_schema.sql). It implements a limited subset of this logical model for synthetic-data development:
+- private applications, business profiles, service offerings, service areas, claim checks, reviewer roles and review events;
+- EUR pricing fields with explicit fixed/from/estimate/quote-required types and price units;
+- a separate public directory projection containing only approved display fields;
+- no browser-role access to the private schema;
+- append-only permissions for review events at the service-role grant level.
+
+The migration is not a complete onboarding application. It does not create applicant submission functions, reviewer workflows, storage buckets, or production-ready privacy/retention operations. Read [`SUPABASE_SECURITY_TEST_PLAN.md`](SUPABASE_SECURITY_TEST_PLAN.md) before any backend project is configured. Do not run this migration against a live or production project without technical review.
