@@ -583,18 +583,6 @@ BEGIN
   END IF;
   RAISE NOTICE 'PASS: first approval is held pending independent review';
   BEGIN
-    UPDATE private.application_review_controls
-    SET requires_independent_approval=false
-    WHERE application_id=v_id;
-    RAISE EXCEPTION 'FAIL: independent review requirement changed after first approval';
-  EXCEPTION WHEN raise_exception THEN
-    IF SQLERRM = 'Independent review requirement is locked after first approval' THEN
-      RAISE NOTICE 'PASS: independent review requirement is locked after first approval';
-    ELSE
-      RAISE;
-    END IF;
-  END;
-  BEGIN
     PERFORM public.review_provider_application(v_id,'approved_limited','same_reviewer_second_pass','policy-v1');
     RAISE EXCEPTION 'FAIL: first reviewer completed their own second approval';
   EXCEPTION WHEN raise_exception THEN
@@ -606,6 +594,25 @@ BEGIN
   END;
 END $$;
 RESET ROLE;
+
+-- The trusted database-owner path cannot silently remove the independent-review gate after first approval.
+DO $$
+DECLARE v_id uuid;
+BEGIN
+  SELECT application_id INTO v_id FROM test_application_ids WHERE kind='independent';
+  BEGIN
+    UPDATE private.application_review_controls
+    SET requires_independent_approval=false
+    WHERE application_id=v_id;
+    RAISE EXCEPTION 'FAIL: independent review requirement changed after first approval';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM = 'Independent review requirement is locked after first approval' THEN
+      RAISE NOTICE 'PASS: independent review requirement is locked after first approval';
+    ELSE
+      RAISE;
+    END IF;
+  END;
+END $$;
 
 -- A distinct, unconflicted reviewer records the final decision.
 SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000005';
