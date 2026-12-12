@@ -80,3 +80,6 @@ This is an early prototype, not a live transactional marketplace. It currently h
 
 
 The least-privilege change is verified: PostgreSQL 16 workflow 48924434410 passed both migrations and the synthetic workflow suite after direct service-role access to private tables and writes to the public directory were removed. Pages workflow 48924437978 also completed successfully. These checks do not replace testing against a real Supabase project.
+
+
+Reviewer decisions now also require the server-managed active review-policy version; stale or invented policy identifiers are rejected before the status change and audit event. PostgreSQL workflow 48924575673 passed the full synthetic integration suite, and Pages workflow 48924575652 deployed successfully. The actual moderation policy version is not activated for a live system.
