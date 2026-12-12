@@ -228,6 +228,11 @@ def main():
     require("public.suspend_reviewer_role" in (ROOT / "supabase" / "migrations" / "0008_reviewer_access_lifecycle.sql").read_text(encoding="utf-8") and "public.reinstate_reviewer_role" in (ROOT / "supabase" / "migrations" / "0008_reviewer_access_lifecycle.sql").read_text(encoding="utf-8"), "reviewer lifecycle provides suspension and reinstatement RPCs")
     lifecycle_sql = (ROOT / "supabase" / "migrations" / "0008_reviewer_access_lifecycle.sql").read_text(encoding="utf-8")
     require("drop function public.assign_reviewer_role(uuid);" in lifecycle_sql, "reviewer lifecycle removes the obsolete one-argument role-assignment RPC before adding the expiry-aware signature")
+    verification_sql_path = ROOT / "supabase" / "verification" / "post_install_read_only_checks.sql"
+    require(verification_sql_path.is_file(), "read-only Supabase post-install verification query pack exists")
+    verification_sql = verification_sql_path.read_text(encoding="utf-8")
+    require("obsolete_assignment_overload_absent" in verification_sql and "has_table_privilege" in verification_sql and "has_sequence_privilege" in verification_sql, "post-install checks inspect stale RPC overloads and direct table/sequence privileges")
+    require("update " not in verification_sql.lower() and "delete from " not in verification_sql.lower() and "insert into " not in verification_sql.lower(), "post-install SQL verification pack contains no data-changing statements")
     require("expired reviewer cannot review applications" in workflow_tests and "suspended reviewer cannot review applications" in workflow_tests, "database tests block suspended and expired reviewer access")
     require("reviewer suspension and reinstatement are audited" in workflow_tests and "reviewer expiry is audited without inventing a human actor" in workflow_tests, "database tests audit reviewer suspension, reinstatement and expiry")
     require("service role cannot read reviewer assignments" in workflow_tests and "service role cannot assign reviewer roles" in workflow_tests and "service role cannot read reviewer role audit" in workflow_tests, "database tests deny service-role reviewer administration and audit access")
