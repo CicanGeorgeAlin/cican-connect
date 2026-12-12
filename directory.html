@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en-IE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101713">
+<meta name="description" content="Preview the CICAN CONNECT Dublin local services directory. The provider directory is being prepared; no live listings are published yet.">
+<link rel="canonical" href="https://cicangeorgealin.github.io/cican-connect/directory.html">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CICAN CONNECT">
+<meta property="og:title" content="Explore the directory — CICAN CONNECT">
+<meta property="og:description" content="A preview of Dublin service discovery. Live provider listings are not open yet.">
+<title>Explore services — CICAN CONNECT</title>
+<style>
+:root{color-scheme:light;--ink:#172019;--muted:#667169;--paper:#f6f5ef;--line:#e4e6df;--green:#c9f36a;--forest:#101713;--irish:#169b62}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}a{color:inherit}.wrap{width:min(1040px,calc(100% - 36px));margin:auto}
+header{background:var(--forest);color:#fff;padding:22px 0;border-bottom:3px solid transparent;border-image:linear-gradient(90deg,#169b62 0 33.333%,#fffdf7 33.333% 66.666%,#ff883e 66.666%) 1}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:18px}.brand{font-size:22px;font-weight:900;letter-spacing:-.07em;text-decoration:none}.brand span{color:var(--green)}.back{font-size:13px;color:#dce4dc;text-decoration:none}
+main{padding:58px 0 80px}.eyebrow{font-size:11px;font-weight:850;letter-spacing:.16em;text-transform:uppercase;color:#55734e}.eyebrow:before{content:"";display:inline-block;width:18px;height:10px;margin-right:9px;border-radius:2px;background:linear-gradient(90deg,#169b62 0 33%,#fff 33% 66%,#ff883e 66%)}h1{font-size:clamp(42px,7vw,72px);line-height:.96;letter-spacing:-.075em;margin:16px 0 15px;max-width:760px}.intro{font-size:16px;line-height:1.65;color:#5e6961;max-width:650px;margin:0 0 30px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:22px;padding:26px;box-shadow:0 18px 55px #1420160a}.fields{display:grid;grid-template-columns:1.2fr 1fr auto;gap:12px;align-items:end}.field label{display:block;font-size:12px;font-weight:800;margin-bottom:8px}.field select{width:100%;height:50px;border:1px solid #d9ded6;border-radius:11px;background:#fff;padding:0 13px;color:var(--ink);font:inherit}.field select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #ff883e;outline-offset:3px}.search{height:50px;padding:0 20px;border:0;border-radius:11px;background:var(--green);font-weight:850;color:#172019;cursor:pointer}.hint{font-size:12px;color:var(--muted);line-height:1.5;margin:15px 0 0}
+.status{margin-top:22px;border-radius:18px;background:#edf0e7;border:1px solid #dce2d5;padding:23px;display:none}.status.visible{display:block}.status h2{font-size:22px;letter-spacing:-.04em;margin:0 0 9px}.status p{color:#5d685f;font-size:14px;line-height:1.6;margin:0}.status .tag{display:inline-block;background:#fff;border:1px solid #dbe1d5;border-radius:99px;padding:6px 10px;color:#52644f;font-size:11px;font-weight:800;margin-bottom:13px}
+.categories{margin-top:50px}.categories h2{font-size:26px;letter-spacing:-.05em;margin:0 0 17px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px}.card strong{display:block;font-size:14px;margin-bottom:6px}.card span{font-size:12px;color:var(--muted);line-height:1.5}
+.notice{margin-top:24px;padding:15px 17px;border-left:3px solid var(--irish);background:#fff;font-size:12px;color:#5b665d;line-height:1.6}
+footer{border-top:1px solid var(--line);padding:24px 0;color:#6b756d;font-size:12px}.foot{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
+@media(max-width:700px){main{padding:42px 0 60px}.fields{grid-template-columns:1fr}.search{width:100%}.grid{grid-template-columns:1fr}.panel{padding:19px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap nav"><a class="brand" href="index.html">CICAN<span>.</span>CONNECT</a><a class="back" href="index.html">← Back to homepage</a></div></header>
+<main class="wrap">
+<div class="eyebrow">Dublin service discovery</div>
+<h1>Find the right help.<br>Know what you're choosing.</h1>
+<p class="intro">Explore the first service areas being prepared for CICAN CONNECT. Choose a service and a broad Dublin area to preview the directory experience.</p>
+<section class="panel" aria-labelledby="filterTitle">
+<h2 id="filterTitle" style="font-size:18px;letter-spacing:-.04em;margin:0 0 18px">Explore the directory</h2>
+<form id="directoryForm">
+<div class="fields">
+<div class="field"><label for="service">What service do you need?</label><select id="service" name="service" required><option value="">Choose a service</option><option value="Cleaning & maintenance">Cleaning & maintenance</option><option value="Garden maintenance">Garden maintenance</option><option value="Handyman & furniture assembly">Handyman & furniture assembly</option></select></div>
+<div class="field"><label for="area">Where do you need it?</label><select id="area" name="area" required><option value="">Choose an area</option><option>Dublin City</option><option>Dún Laoghaire–Rathdown</option><option>Fingal</option><option>South Dublin</option></select></div>
+<button class="search" type="submit">Preview results ↗</button>
+</div>
+<p class="hint">Your selections stay in this page. This preview does not send or store your search.</p>
+</form>
+<div class="status" id="directoryStatus" role="status" aria-live="polite" tabindex="-1">
+<span class="tag">DIRECTORY PREVIEW · NO LIVE LISTINGS</span>
+<h2 id="statusTitle">Provider listings are being prepared.</h2>
+<p id="statusText">CICAN CONNECT has not published approved providers yet. This is not a statement that no providers exist in the area. We will only display genuine businesses after the provider review and approval process is ready.</p>
+</div>
+</section>
+<section class="categories" aria-labelledby="firstCategories"><h2 id="firstCategories">The first service areas we're preparing</h2>
+<div class="grid">
+<article class="card"><strong>Cleaning & maintenance</strong><span>Domestic, deep and end-of-tenancy cleaning.</span></article>
+<article class="card"><strong>Garden maintenance</strong><span>Lawn care, garden tidy-ups and routine maintenance.</span></article>
+<article class="card"><strong>Handyman & furniture assembly</strong><span>Clearly scoped assembly and minor non-structural tasks.</span></article>
+</div>
+</section>
+<div class="notice"><strong>Our standard:</strong> no invented provider profiles, fake reviews, made-up prices or unsupported verification badges. Provider information will appear only after appropriate review and explicit profile approval.</div>
+</main>
+<footer><div class="wrap foot"><strong>CICAN CONNECT · DUBLIN, SORTED.</strong><span>Free to explore · Evidence-led · Transparent</span></div></footer>
+<script>
+const form=document.getElementById('directoryForm');
+const status=document.getElementById('directoryStatus');
+const title=document.getElementById('statusTitle');
+const message=document.getElementById('statusText');
+form.addEventListener('submit',event=>{
+ event.preventDefault();
+ const service=document.getElementById('service').value;
+ const area=document.getElementById('area').value;
+ if(!service||!area){return;}
+ title.textContent='No approved listings published yet.';
+ message.textContent='You selected '+service+' in '+area+'. The public directory is not connected to a provider database yet, so there are no live results to show. This does not mean that no suitable providers exist. We will publish profiles only after the provider has approved them and the required checks are complete.';
+ status.classList.add('visible');
+ status.focus();
+});
+</script>
+</body>
+</html>
