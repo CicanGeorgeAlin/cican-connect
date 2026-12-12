@@ -692,8 +692,8 @@ BEGIN
   RAISE NOTICE 'PASS: independent review configuration is audited';
 END $$;
 
--- First reviewer records a provisional approval; application is not finally approved.
-SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000003';
+-- First senior moderator records a provisional approval; application is not finally approved.
+SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000004';
 SET ROLE authenticated;
 DO $$
 DECLARE v_id uuid; v_status text;
