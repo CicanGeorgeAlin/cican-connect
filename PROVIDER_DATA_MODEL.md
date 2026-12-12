@@ -84,10 +84,10 @@ An approved application is not the same as a published profile. Publication requ
 
 ### 4.4 Service offerings
 
-Each service is an independent claim:
+Each service is an independent claim. Provider catalogue writes use a separate optimistic `catalogue_version`; every material change invalidates stale edits:
 
 - id, business_id.
-- taxonomy_service_id: controlled identifier from the approved service taxonomy.
+- taxonomy_service_id: controlled identifier from `PROVIDER_SERVICE_CATALOGUE.md` (73 launch services across eight categories).
 - provider_description: provider's service description.
 - approval_status: pending, approved, restricted, rejected, withdrawn.
 - approved_scope: concise statement of what was actually approved.
