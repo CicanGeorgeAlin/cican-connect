@@ -155,6 +155,9 @@ begin
     if t = 'review_events' then
       -- Audit records are append-only for application/service roles.
       execute 'grant select, insert on table private.review_events to service_role';
+    elsif t = 'active_application_documents' then
+      -- Only the database owner may activate a new legal-document version.
+      execute 'revoke all on table private.active_application_documents from service_role';
     else
       execute format('grant all on table private.%I to service_role', t);
     end if;
