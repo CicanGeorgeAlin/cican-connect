@@ -553,14 +553,24 @@ SELECT 'b', public.submit_provider_application(
   'Synthetic Applicant B Business','sole_trader','Owner','b@example.invalid','privacy-v1','terms-v1', true, true, true);
 RESET ROLE;
 
-SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000003';
+SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000004';
 SET ROLE authenticated;
 DO $$
 DECLARE v_id uuid; v_status text;
 BEGIN
   SELECT application_id INTO v_id FROM test_application_ids WHERE kind='b';
   v_status := public.review_provider_application(v_id,'declined','synthetic_decline','policy-v1');
-  IF v_status <> 'declined' THEN RAISE EXCEPTION 'FAIL: final decision was not recorded'; END IF;
+  IF v_status <> 'declined' THEN RAISE EXCEPTION 'FAIL: senior moderator final decision was not recorded'; END IF;
+  RAISE NOTICE 'PASS: senior moderator can record a final refusal';
+END $$;
+RESET ROLE;
+
+SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000003';
+SET ROLE authenticated;
+DO $$
+DECLARE v_id uuid;
+BEGIN
+  SELECT application_id INTO v_id FROM test_application_ids WHERE kind='b';
   BEGIN
     PERFORM public.review_provider_application(v_id,'needs_information','attempt_reopen','policy-v1');
     RAISE EXCEPTION 'FAIL: final application decision was reopened';
