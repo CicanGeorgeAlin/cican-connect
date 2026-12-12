@@ -129,6 +129,7 @@ declare
   v_actor_id uuid := auth.uid();
   v_applicant_id uuid;
   v_previous_status text;
+  v_active_policy_version text;
 begin
   if v_actor_id is null then
     raise exception 'Authentication required';
@@ -147,6 +148,16 @@ begin
   end if;
   if p_policy_version is null or length(trim(p_policy_version)) not between 1 and 40 then
     raise exception 'Policy version is required';
+  end if;
+  select policy_version into v_active_policy_version
+  from private.active_review_policy
+  where config_key = 'active';
+
+  if not found then
+    raise exception 'Active review policy is not configured';
+  end if;
+  if trim(p_policy_version) <> v_active_policy_version then
+    raise exception 'Review policy version is not current';
   end if;
 
   select applicant_user_id, application_status
