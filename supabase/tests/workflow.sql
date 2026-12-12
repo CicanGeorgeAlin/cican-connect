@@ -1395,7 +1395,7 @@ END $$;
 
 SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000001';
 SET ROLE authenticated;
-DO $
+DO $test$
 BEGIN
   BEGIN
     PERFORM public.set_own_service_area(
@@ -1407,7 +1407,7 @@ BEGIN
       RAISE NOTICE 'PASS: owner RPC rejects unregistered service area';
     ELSE RAISE; END IF;
   END;
-END $;
+END $test$;
 SELECT public.set_own_service_area(
   (SELECT business_id FROM test_business_ids),2,'fingal',true
 );
