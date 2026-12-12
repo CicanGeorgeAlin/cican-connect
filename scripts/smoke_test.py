@@ -1,0 +1,110 @@
+#!/usr/bin/env python3
+"""Dependency-free smoke checks for the CICAN CONNECT static release."""
+from html.parser import HTMLParser
+from pathlib import Path
+import json
+import sys
+import xml.etree.ElementTree as ET
+
+ROOT = Path(__file__).resolve().parents[1]
+SITE_URL = "https://cicangeorgealin.github.io/cican-connect/"
+
+class SiteParser(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.ids = set()
+        self.internal_links = []
+        self.categories = []
+        self.meta = {}
+        self.links = []
+        self.forms = set()
+        self.inputs = set()
+        self.scripts = []
+        self._script_type = None
+        self._script_data = []
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if attrs.get("id"):
+            self.ids.add(attrs["id"])
+        if tag == "a" and attrs.get("href", "").startswith("#"):
+            self.internal_links.append(attrs["href"][1:])
+        if tag == "button" and attrs.get("class") == "cat":
+            self.categories.append(attrs.get("data-name", ""))
+        if tag == "meta":
+            key = attrs.get("name") or attrs.get("property")
+            if key:
+                self.meta[key] = attrs.get("content", "")
+        if tag == "link":
+            self.links.append(attrs)
+        if tag == "form" and attrs.get("id"):
+            self.forms.add(attrs["id"])
+        if tag == "input" and attrs.get("id"):
+            self.inputs.add(attrs["id"])
+        if tag == "script":
+            self._script_type = attrs.get("type")
+            self._script_data = []
+
+    def handle_data(self, data):
+        if self._script_type:
+            self._script_data.append(data)
+
+    def handle_endtag(self, tag):
+        if tag == "script" and self._script_type:
+            self.scripts.append((self._script_type, "".join(self._script_data)))
+            self._script_type = None
+            self._script_data = []
+
+def require(condition, message):
+    if not condition:
+        raise AssertionError(message)
+    print(f"PASS  {message}")
+
+def main():
+    html_path = ROOT / "index.html"
+    require(html_path.is_file(), "homepage file exists")
+    html = html_path.read_text(encoding="utf-8")
+    parser = SiteParser()
+    parser.feed(html)
+
+    require(html.lstrip().lower().startswith("<!doctype html>"), "HTML5 doctype present")
+    require('lang="en-IE"' in html, "Irish English document language declared")
+    require(len(parser.categories) == 8, "exactly eight launch service categories are present")
+    require(all(parser.categories) and len(set(parser.categories)) == 8, "category names are present and unique")
+    require("searchForm" in parser.forms and "serviceSearch" in parser.inputs, "service search form and input are present")
+    require("addEventListener('submit'" in html, "search form submit handler is present")
+    require("prefers-reduced-motion:reduce" in html, "reduced-motion preference is respected")
+    require("aria-live=\"polite\"" in html and "role=\"status\"" in html, "search feedback has a live status region")
+
+    canonical = next((x.get("href") for x in parser.links if x.get("rel") == "canonical"), None)
+    require(canonical == SITE_URL, "canonical URL matches the published site")
+    require(parser.meta.get("description", "").strip(), "search description is present")
+    require(parser.meta.get("og:title") and parser.meta.get("og:description"), "Open Graph title and description are present")
+    require(parser.meta.get("twitter:card"), "social card metadata is present")
+    require(any(x.get("rel") == "icon" and x.get("href") == "favicon.svg" for x in parser.links), "SVG favicon is linked")
+
+    structured = [body for kind, body in parser.scripts if kind == "application/ld+json"]
+    require(len(structured) == 1, "one JSON-LD structured-data block is present")
+    graph = json.loads(structured[0]).get("@graph", [])
+    types = {node.get("@type") for node in graph}
+    require({"Organization", "WebSite"}.issubset(types), "Organization and WebSite structured data parse")
+
+    for target in parser.internal_links:
+        require(target in parser.ids, f"internal link target exists: #{target}")
+
+    robots = (ROOT / "robots.txt").read_text(encoding="utf-8")
+    require("User-agent: *" in robots and "sitemap.xml" in robots, "robots.txt allows crawling and references sitemap")
+    sitemap = ET.parse(ROOT / "sitemap.xml").getroot()
+    ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+    locations = [node.text for node in sitemap.findall("s:url/s:loc", ns)]
+    require(SITE_URL in locations, "XML sitemap contains the canonical homepage")
+    require((ROOT / "favicon.svg").is_file(), "favicon asset exists")
+    require((ROOT / "404.html").is_file(), "branded not-found page exists")
+    print("CICAN CONNECT static release smoke checks passed.")
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception as exc:
+        print(f"FAIL  {exc}", file=sys.stderr)
+        raise
