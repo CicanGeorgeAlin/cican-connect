@@ -127,6 +127,20 @@ def main():
     require("cannot be contacted" in profile_html, "fictional provider profile cannot be mistaken for a contactable listing")
     require("provider-profile-preview.html" in directory_html, "directory preview links to provider profile example")
     require(SITE_URL + "provider-profile-preview.html" in locations, "XML sitemap includes the provider profile preview")
+
+    workflow_path = ROOT / "provider-workflow-preview.html"
+    require(workflow_path.is_file(), "provider workflow preview page exists")
+    workflow_html = workflow_path.read_text(encoding="utf-8")
+    workflow_parser = SiteParser()
+    workflow_parser.feed(workflow_html)
+    workflow_canonical = next((x.get("href") for x in workflow_parser.links if x.get("rel") == "canonical"), None)
+    require(workflow_canonical == SITE_URL + "provider-workflow-preview.html", "provider workflow preview canonical URL is correct")
+    require("WORKFLOW DEMONSTRATION ONLY" in workflow_html, "provider workflow preview is clearly marked as a demonstration")
+    require("NO DATA IS COLLECTED, STORED OR SENT" in workflow_html, "provider workflow preview explicitly disables data collection")
+    require("No live applications" in workflow_html and "No applicant information is held here" in workflow_html, "review queue contains no fabricated applicant records")
+    require("before accepting real applications" in workflow_html, "provider workflow lists launch safeguards")
+    require("provider-workflow-preview.html" in directory_html, "directory preview links to provider workflow example")
+    require(SITE_URL + "provider-workflow-preview.html" in locations, "XML sitemap includes the provider workflow preview")
     print("CICAN CONNECT static release smoke checks passed.")
 
 if __name__ == "__main__":
