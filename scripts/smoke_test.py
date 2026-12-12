@@ -187,6 +187,7 @@ def main():
     require("private.reviewer_role_events" in role_audit_sql and "reviewer_roles_audit_changes" in role_audit_sql, "reviewer role changes have a private audit trigger")
     require("reviewer_role_events are append-only" in role_audit_sql and "revoke all on table private.reviewer_role_events from public, anon, authenticated, service_role" in role_audit_sql, "reviewer role audit is append-only and inaccessible to browser/service roles")
     require("reviewer role change is audited" in workflow_tests and "reviewer role revocation is audited" in workflow_tests, "database tests cover reviewer role change and revocation")
+    require("service role cannot read reviewer assignments" in workflow_tests and "service role cannot assign reviewer roles" in workflow_tests and "service role cannot read reviewer role audit" in workflow_tests, "database tests deny service-role reviewer administration and audit access")
     require("application stores notice/terms versions and acknowledgement timestamps" in workflow_tests, "database integration tests verify acknowledgement timestamps and notice/terms versions are persisted")
     require(workflow_tests.count("DO $$") == workflow_tests.count("END $$;") and "DO $\n" not in workflow_tests and "END $;" not in workflow_tests, "database test blocks use valid matching PostgreSQL delimiters")
     require("cross-applicant withdrawal denied" in workflow_tests and "non-reviewer review RPC denied" in workflow_tests, "database integration tests cover applicant ownership and reviewer permissions")
