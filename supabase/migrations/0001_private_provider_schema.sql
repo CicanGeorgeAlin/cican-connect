@@ -148,7 +148,7 @@ begin
       execute format('grant all on table private.%I to service_role', t);
     end if;
   end loop;
-end $;
+end $$;
 
 grant usage, select on sequence private.review_events_id_seq to service_role;
 
