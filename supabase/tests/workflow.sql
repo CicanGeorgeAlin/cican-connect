@@ -557,8 +557,10 @@ FROM test_application_ids WHERE kind='independent';
 DO $$
 DECLARE v_count integer; v_reason text; v_actor uuid;
 BEGIN
-  SELECT count(*),max(requirement_reason_code),max(configured_by)
-  INTO v_count,v_reason,v_actor
+  SELECT count(*) INTO v_count
+  FROM private.application_review_control_events
+  WHERE application_id=(SELECT application_id FROM test_application_ids WHERE kind='independent');
+  SELECT requirement_reason_code,configured_by INTO v_reason,v_actor
   FROM private.application_review_control_events
   WHERE application_id=(SELECT application_id FROM test_application_ids WHERE kind='independent');
   IF v_count <> 1 OR v_reason <> 'founder_or_family_connection'
