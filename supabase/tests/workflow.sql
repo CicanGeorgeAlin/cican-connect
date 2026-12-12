@@ -6,7 +6,8 @@ INSERT INTO auth.users(id,email) VALUES
  ('00000000-0000-4000-8000-000000000002','applicant-b@example.invalid'),
  ('00000000-0000-4000-8000-000000000003','reviewer@example.invalid'),
  ('00000000-0000-4000-8000-000000000004','admin@example.invalid'),
- ('00000000-0000-4000-8000-000000000005','reviewer-two@example.invalid')
+ ('00000000-0000-4000-8000-000000000005','reviewer-two@example.invalid'),
+ ('00000000-0000-4000-8000-000000000006','senior-moderator-two@example.invalid')
 ON CONFLICT DO NOTHING;
 
 -- Test-only active versions are seeded by the database owner, never by browser roles.
@@ -182,27 +183,103 @@ BEGIN
 END $$;
 RESET ROLE;
 
--- A reviewer role is provisioned out-of-band by the database owner.
-INSERT INTO private.reviewer_roles(user_id,role,assigned_by)
-VALUES ('00000000-0000-4000-8000-000000000003','reviewer','00000000-0000-4000-8000-000000000004');
+-- Bootstrap senior moderators only through the trusted database-owner path.
+INSERT INTO private.reviewer_roles(user_id,role,assigned_by) VALUES
+ ('00000000-0000-4000-8000-000000000004','senior_moderator',NULL),
+ ('00000000-0000-4000-8000-000000000006','senior_moderator',NULL);
 
--- Assignment creates a private audit event with subject, role and session context.
 DO $$
-DECLARE v_count integer; v_actor uuid; v_session text;
+DECLARE v_count integer; v_actor uuid; v_source text;
 BEGIN
-  SELECT count(*) INTO v_count
+  SELECT count(*) INTO v_count FROM private.reviewer_role_events
+  WHERE subject_user_id='00000000-0000-4000-8000-000000000004'
+    AND event_type='role_assigned' AND new_role='senior_moderator';
+  SELECT actor_id,actor_identity_source INTO v_actor,v_source
   FROM private.reviewer_role_events
-  WHERE subject_user_id='00000000-0000-4000-8000-000000000003'
-    AND event_type='role_assigned' AND new_role='reviewer';
-  SELECT actor_id, database_session_user INTO v_actor, v_session
-  FROM private.reviewer_role_events
-  WHERE subject_user_id='00000000-0000-4000-8000-000000000003'
-    AND event_type='role_assigned' AND new_role='reviewer';
-  IF v_count <> 1 OR v_actor <> '00000000-0000-4000-8000-000000000004' OR v_session <> session_user THEN
-    RAISE EXCEPTION 'FAIL: reviewer assignment audit record missing or incomplete';
+  WHERE subject_user_id='00000000-0000-4000-8000-000000000004'
+    AND event_type='role_assigned' AND new_role='senior_moderator';
+  IF v_count <> 1 OR v_actor IS NOT NULL OR v_source <> 'database_owner_session_unattributed' THEN
+    RAISE EXCEPTION 'FAIL: owner bootstrap falsely attributes a human actor';
   END IF;
-  RAISE NOTICE 'PASS: reviewer assignment is recorded with assigning actor and database session';
+  RAISE NOTICE 'PASS: database-owner role bootstrap is explicitly marked unattributed';
 END $$;
+
+SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000004';
+SET ROLE authenticated;
+SELECT public.assign_reviewer_role('00000000-0000-4000-8000-000000000003');
+SELECT public.assign_reviewer_role('00000000-0000-4000-8000-000000000005');
+RESET ROLE;
+
+DO $$
+DECLARE v_count integer; v_actor uuid; v_source text; v_session text;
+BEGIN
+  SELECT count(*) INTO v_count FROM private.reviewer_role_events
+  WHERE subject_user_id='00000000-0000-4000-8000-000000000003'
+    AND event_type='role_assigned' AND new_role='reviewer';
+  SELECT actor_id,actor_identity_source,database_session_user INTO v_actor,v_source,v_session
+  FROM private.reviewer_role_events
+  WHERE subject_user_id='00000000-0000-4000-8000-000000000003'
+    AND event_type='role_assigned' AND new_role='reviewer';
+  IF v_count <> 1 OR v_actor <> '00000000-0000-4000-8000-000000000004'
+     OR v_source <> 'authenticated_user' OR v_session <> session_user THEN
+    RAISE EXCEPTION 'FAIL: reviewer grant audit does not identify the authenticated actor';
+  END IF;
+  RAISE NOTICE 'PASS: reviewer grant audit records the authenticated senior moderator';
+END $$;
+
+SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000003';
+SET ROLE authenticated;
+DO $$
+BEGIN
+  BEGIN
+    PERFORM public.assign_reviewer_role('00000000-0000-4000-8000-000000000001');
+    RAISE EXCEPTION 'FAIL: ordinary reviewer assigned another reviewer';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM = 'Senior moderator permission required' THEN
+      RAISE NOTICE 'PASS: ordinary reviewer cannot assign reviewer roles';
+    ELSE RAISE; END IF;
+  END;
+  BEGIN
+    PERFORM public.revoke_reviewer_role('00000000-0000-4000-8000-000000000005');
+    RAISE EXCEPTION 'FAIL: ordinary reviewer revoked another reviewer';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM = 'Senior moderator permission required' THEN
+      RAISE NOTICE 'PASS: ordinary reviewer cannot revoke reviewer roles';
+    ELSE RAISE; END IF;
+  END;
+END $$;
+RESET ROLE;
+
+SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000004';
+SET ROLE authenticated;
+DO $$
+BEGIN
+  BEGIN
+    PERFORM public.assign_reviewer_role('00000000-0000-4000-8000-000000000004');
+    RAISE EXCEPTION 'FAIL: senior moderator self-assigned reviewer role';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM = 'A senior moderator cannot assign reviewer access to themselves' THEN
+      RAISE NOTICE 'PASS: senior moderator self-assignment denied';
+    ELSE RAISE; END IF;
+  END;
+  BEGIN
+    PERFORM public.revoke_reviewer_role('00000000-0000-4000-8000-000000000004');
+    RAISE EXCEPTION 'FAIL: senior moderator revoked their own access';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM = 'A senior moderator cannot revoke their own access' THEN
+      RAISE NOTICE 'PASS: senior moderator self-revocation denied';
+    ELSE RAISE; END IF;
+  END;
+  BEGIN
+    PERFORM public.revoke_reviewer_role('00000000-0000-4000-8000-000000000006');
+    RAISE EXCEPTION 'FAIL: senior moderator revoked another senior moderator';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM = 'Senior moderator roles are managed through founder-controlled database-owner process' THEN
+      RAISE NOTICE 'PASS: senior moderator role cannot be revoked through reviewer RPC';
+    ELSE RAISE; END IF;
+  END;
+END $$;
+RESET ROLE;
 
 -- A reviewer cannot stamp a decision with an outdated or invented policy version.
 SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000003';
@@ -224,7 +301,7 @@ BEGIN
 END $$;
 RESET ROLE;
 
--- Reviewer can move another person's application into review.
+-- Reviewers may triage cases but cannot make final decisions on ordinary applications.
 SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000003';
 SET ROLE authenticated;
 DO $$
@@ -234,6 +311,34 @@ BEGIN
   v_status := public.review_provider_application(v_id,'under_review','initial_check','policy-v1');
   IF v_status <> 'under_review' THEN RAISE EXCEPTION 'FAIL: unexpected review status %',v_status; END IF;
   RAISE NOTICE 'PASS: authorised reviewer changed application status';
+  BEGIN
+    PERFORM public.review_provider_application(v_id,'approved_limited','reviewer_final_approval','policy-v1');
+    RAISE EXCEPTION 'FAIL: reviewer finalised an unflagged approval';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM = 'Senior moderator permission required for final decisions' THEN
+      RAISE NOTICE 'PASS: reviewer cannot make final approval';
+    ELSE RAISE; END IF;
+  END;
+  BEGIN
+    PERFORM public.review_provider_application(v_id,'declined','reviewer_final_decline','policy-v1');
+    RAISE EXCEPTION 'FAIL: reviewer finalised a decline';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM = 'Senior moderator permission required for final decisions' THEN
+      RAISE NOTICE 'PASS: reviewer cannot make final refusal';
+    ELSE RAISE; END IF;
+  END;
+END $$;
+RESET ROLE;
+
+SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000004';
+SET ROLE authenticated;
+DO $$
+DECLARE v_id uuid; v_status text;
+BEGIN
+  SELECT application_id INTO v_id FROM test_application_ids WHERE kind='a';
+  v_status := public.review_provider_application(v_id,'approved_limited','moderator_approval','policy-v1');
+  IF v_status <> 'approved_limited' THEN RAISE EXCEPTION 'FAIL: senior moderator final approval failed'; END IF;
+  RAISE NOTICE 'PASS: senior moderator can make final application decision';
 END $$;
 RESET ROLE;
 
@@ -614,16 +719,33 @@ BEGIN
   END;
 END $$;
 
--- A distinct, unconflicted reviewer records the final decision.
+-- A second ordinary reviewer cannot make the final decision.
 SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000005';
+SET ROLE authenticated;
+DO $$
+DECLARE v_id uuid;
+BEGIN
+  SELECT application_id INTO v_id FROM test_application_ids WHERE kind='independent';
+  BEGIN
+    PERFORM public.review_provider_application(v_id,'approved_limited','reviewer_second_pass','policy-v1');
+    RAISE EXCEPTION 'FAIL: ordinary reviewer finalised independent approval';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM = 'Senior moderator permission required for final decisions' THEN
+      RAISE NOTICE 'PASS: second-review final decision is reserved to a senior moderator';
+    ELSE RAISE; END IF;
+  END;
+END $$;
+RESET ROLE;
+
+SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000006';
 SET ROLE authenticated;
 DO $$
 DECLARE v_id uuid; v_status text;
 BEGIN
   SELECT application_id INTO v_id FROM test_application_ids WHERE kind='independent';
   v_status := public.review_provider_application(v_id,'approved_limited','second_review_pass','policy-v1');
-  IF v_status <> 'approved_limited' THEN RAISE EXCEPTION 'FAIL: second reviewer did not finalise approval'; END IF;
-  RAISE NOTICE 'PASS: distinct second reviewer completed final approval';
+  IF v_status <> 'approved_limited' THEN RAISE EXCEPTION 'FAIL: second senior moderator did not finalise approval'; END IF;
+  RAISE NOTICE 'PASS: distinct senior moderator completed final approval';
 END $$;
 RESET ROLE;
 
@@ -698,39 +820,70 @@ BEGIN
   END;
 END $$;
 
--- Reviewer role changes and revocation are audited and the audit log is immutable.
-UPDATE private.reviewer_roles
-SET role='senior_moderator'
+-- Founder/database-owner promotion and revocation are explicitly unattributed.
+UPDATE private.reviewer_roles SET role='senior_moderator'
 WHERE user_id='00000000-0000-4000-8000-000000000003';
 DO $$
-DECLARE v_count integer;
+DECLARE v_count integer; v_actor uuid; v_source text;
 BEGIN
   SELECT count(*) INTO v_count FROM private.reviewer_role_events
   WHERE subject_user_id='00000000-0000-4000-8000-000000000003'
     AND event_type='role_updated' AND previous_role='reviewer' AND new_role='senior_moderator';
-  IF v_count <> 1 THEN RAISE EXCEPTION 'FAIL: reviewer role change was not audited'; END IF;
-  RAISE NOTICE 'PASS: reviewer role change is audited';
+  SELECT actor_id,actor_identity_source INTO v_actor,v_source
+  FROM private.reviewer_role_events
+  WHERE subject_user_id='00000000-0000-4000-8000-000000000003'
+    AND event_type='role_updated' AND previous_role='reviewer' AND new_role='senior_moderator';
+  IF v_count <> 1 OR v_actor IS NOT NULL OR v_source <> 'database_owner_session_unattributed' THEN
+    RAISE EXCEPTION 'FAIL: owner promotion was falsely attributed';
+  END IF;
+  RAISE NOTICE 'PASS: owner promotion is recorded as unattributed';
 END $$;
 
 DELETE FROM private.reviewer_roles
 WHERE user_id='00000000-0000-4000-8000-000000000003';
 DO $$
-DECLARE v_count integer;
+DECLARE v_count integer; v_actor uuid; v_source text;
 BEGIN
   SELECT count(*) INTO v_count FROM private.reviewer_role_events
   WHERE subject_user_id='00000000-0000-4000-8000-000000000003'
     AND event_type='role_revoked' AND previous_role='senior_moderator';
-  IF v_count <> 1 THEN RAISE EXCEPTION 'FAIL: reviewer role revocation was not audited'; END IF;
-  RAISE NOTICE 'PASS: reviewer role revocation is audited';
+  SELECT actor_id,actor_identity_source INTO v_actor,v_source
+  FROM private.reviewer_role_events
+  WHERE subject_user_id='00000000-0000-4000-8000-000000000003'
+    AND event_type='role_revoked' AND previous_role='senior_moderator';
+  IF v_count <> 1 OR v_actor IS NOT NULL OR v_source <> 'database_owner_session_unattributed' THEN
+    RAISE EXCEPTION 'FAIL: owner revocation was falsely attributed';
+  END IF;
+  RAISE NOTICE 'PASS: owner revocation is recorded as unattributed';
+END $$;
+
+SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000004';
+SET ROLE authenticated;
+SELECT public.revoke_reviewer_role('00000000-0000-4000-8000-000000000005');
+RESET ROLE;
+
+DO $$
+DECLARE v_count integer; v_actor uuid; v_source text;
+BEGIN
+  SELECT count(*) INTO v_count FROM private.reviewer_role_events
+  WHERE subject_user_id='00000000-0000-4000-8000-000000000005'
+    AND event_type='role_revoked' AND previous_role='reviewer';
+  SELECT actor_id,actor_identity_source INTO v_actor,v_source
+  FROM private.reviewer_role_events
+  WHERE subject_user_id='00000000-0000-4000-8000-000000000005'
+    AND event_type='role_revoked' AND previous_role='reviewer';
+  IF v_count <> 1 OR v_actor <> '00000000-0000-4000-8000-000000000004'
+     OR v_source <> 'authenticated_user' THEN
+    RAISE EXCEPTION 'FAIL: reviewer revocation audit actor missing';
+  END IF;
+  RAISE NOTICE 'PASS: senior moderator reviewer revocation is audited';
   BEGIN
     UPDATE private.reviewer_role_events SET event_type='role_assigned';
     RAISE EXCEPTION 'FAIL: reviewer role audit update unexpectedly succeeded';
   EXCEPTION WHEN raise_exception THEN
     IF SQLERRM = 'reviewer_role_events are append-only' THEN
       RAISE NOTICE 'PASS: reviewer role audit update rejected';
-    ELSE
-      RAISE;
-    END IF;
+    ELSE RAISE; END IF;
   END;
   BEGIN
     DELETE FROM private.reviewer_role_events;
@@ -738,9 +891,7 @@ BEGIN
   EXCEPTION WHEN raise_exception THEN
     IF SQLERRM = 'reviewer_role_events are append-only' THEN
       RAISE NOTICE 'PASS: reviewer role audit delete rejected';
-    ELSE
-      RAISE;
-    END IF;
+    ELSE RAISE; END IF;
   END;
 END $$;
 
