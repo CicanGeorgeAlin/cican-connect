@@ -60,7 +60,7 @@ The second migration adds authenticated server-side functions for submission, re
 |---|---|---|---|
 | R01 | Anonymous | Execute `submit_provider_application` | Denied: no execute grant and authentication is required |
 | R02 | Applicant A | Submit with all required fields and current notice/terms versions | Creates a private `submitted` application and minimal audit event |
-| R03 | Applicant A | Submit without accuracy confirmation or notice/terms version | Rejected |
+| R03 | Applicant A | Submit without accuracy confirmation, privacy-notice acknowledgement, provider-terms acceptance or notice/terms version | Rejected |
 | R04 | Applicant A | Call reviewer decision RPC | Rejected: reviewer role required |
 | R05 | Applicant A | Withdraw own submitted application | Allowed; status becomes withdrawn and audit event is appended |
 | R06 | Applicant A | Withdraw Applicant B's application | Rejected as not found |
@@ -132,3 +132,8 @@ The expanded `supabase/tests/workflow.sql` adds:
 - Audit DELETE is rejected as well as UPDATE.
 
 These checks run only in the disposable PostgreSQL 16 CI database using synthetic identities. Expanded workflow **48916684724** completed successfully on 12 December 2026. A further test expansion is now committed as `2108bcf94b0a546344a8d35fd2bf45f4b09acbf1`; it adds authenticated public-projection write denial, final-decision non-reopening, withdrawal-after-final-decision denial and audit DELETE rejection. Its CI result must be checked before those four new cases are marked passed. Do not describe the entire P01–P18/R01–R16 plan as complete because many listed cases remain design requirements or require the real Supabase environment.
+
+
+## 11. Explicit acknowledgement and terms acceptance
+
+The submission RPC now requires three separate affirmative inputs: acknowledgement that the current privacy notice was presented, acceptance of the current provider terms, and confirmation that the application information is accurate and the applicant is authorised to submit it. The private application record stores separate timestamps for privacy-notice acknowledgement and provider-terms acceptance, alongside the exact versions presented. A privacy-notice acknowledgement is a record of receipt, not a claim that the privacy notice itself is consent to processing. The disposable PostgreSQL integration suite must reject submission if either acknowledgement or terms acceptance is false. These fields and checks remain prototype scaffolding until independently reviewed and tested in the actual selected backend.
