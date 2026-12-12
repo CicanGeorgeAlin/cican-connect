@@ -149,3 +149,61 @@ Perform a browser-level review of the public customer journeys on each competito
 6. Privacy, terms, complaints and verification explanations.
 
 Record screenshots and dated observations where permitted. Do not create accounts, submit fake jobs, scrape private data or bypass access controls.
+
+
+## Fresh public-page review — 12 December 2026
+
+This addendum records a second review of currently indexed public pages. It updates product observations, not the earlier limitations: this is still a public-page review, not a completed mobile-device test, a logged-in mystery-shopper audit or independent verification of competitors' claims. Prices and product terms can change; confirm them directly before making a commercial decision.
+
+### FindPro — pricing and trust messaging
+
+The current professional pricing page presents a pay-per-lead model with no monthly fee or contract. It shows a free first lead, trade-specific lead prices, packs, and says credit is used only when a professional responds. It also says customer requests are human-reviewed, shown to at most five professionals, and customer contact details are shared with at most three. The public page says prices exclude VAT.
+Sources: https://findpro.ie/pricing/ ; https://findpro.ie/about/ ; https://findpro.ie/
+
+**Important consistency flag:** FindPro's help-centre article still says professionals pay a monthly subscription to receive leads, which conflicts with the current pricing page and current homepage wording. Treat this as a public-content inconsistency, not proof of the actual checkout terms.
+Source: https://findpro.ie/help/
+
+**CICAN implication:** Keep provider terms in one canonical, dated pricing/terms page and ensure onboarding, FAQs, dashboard and marketing copy all agree. Never rely on a stale FAQ to explain a live commercial model.
+
+### OnlineTradesmen.ie — expanded all-in trade app
+
+The current tradesperson page positions the product as an all-in-one business app. It advertises job leads plus business tools from €43.33 to €99.99 per month, and a tools-only plan at €39.99 per month (with an introductory offer displayed). The public page lists quoting/invoicing, website and social tools, scheduling, discounts and other features. Its join page describes plan selection, qualification/accreditation checks and activation.
+Sources: https://www.onlinetradesmen.ie/Tradesmen.aspx ; https://onlinetradesmen.ie/Tradesmen/JoinNow.aspx
+
+**CICAN implication:** Do not compete by building invoicing, social publishing, scheduling or a full trade operating system. Focus on the customer discovery problem and accurate local profiles. If provider tools are ever considered, validate a specific unmet need first.
+
+### YourPro — granular service prices and profile presentation
+
+The public pricing guide demonstrates service and sub-service price structures, with fixed, “from” and range values and units such as per job, per square metre and per item. It says providers can display prices on their profiles and that a “Has prices” marker appears in professional results. The guide also explains that VAT is excluded from entered prices.
+Source: https://www.yourpro.ie/guides/service-prices/
+
+**CICAN implication:** Adopt a structured price model when real provider profiles are built: price type, amount/range, unit, VAT statement where applicable, inclusions/exclusions and last-updated date. Do not compare unlike units or imply that an indicative price is a guaranteed quote.
+
+### StarOfService — subscription access to requests
+
+Its Ireland professional page describes a customer request being reviewed, sent to relevant professionals, and answered with an offer and price estimate. It says the subscription gives professionals access to requests in their area. The public help page lists Individual, Professional and Enterprise plans but directs users to sign in to see prices.
+Sources: https://www.starofservice.ie/pro/how-it-works ; https://starofservice.zendesk.com/hc/en-us/articles/6569751847965-What-is-the-subscription-price
+
+**CICAN implication:** If CICAN ever adds paid provider tools, show the full price and the exact access/lead entitlement before account creation or payment. Do not make basic price discovery depend on a provider login.
+
+### IrishServices.ie — free listing plus paid visibility/tools
+
+Its current pricing page advertises a €0 free listing with category/location, business details, contact links, opening hours and a private enquiry form. Its paid option is advertised as a €5 lifetime payment for interactive tools and priority placement in recommended results. Its FAQ says new listings are saved for review before publication and describes private Service Requests and controlled sharing of customer details.
+Sources: https://irishservices.ie/pricing/ ; https://irishservices.ie/faq/
+
+**CICAN implication:** A useful free listing is an established competitor expectation, not a unique differentiator by itself. CICAN needs to earn preference through accurate Dublin coverage, evidence provenance, transparent ranking and a clean customer experience.
+
+### Updated strategic decision
+
+The current public evidence reinforces these decisions for CICAN CONNECT:
+
+1. Keep customer browsing free.
+2. Offer a genuinely useful free basic provider profile during the initial launch.
+3. Do not charge per lead or sell placement during the initial supply-building phase.
+4. Publish one consistent, plain-English provider terms page before accepting applications.
+5. Structure prices by type and unit; always distinguish provider-supplied estimates from confirmed quotes.
+6. Make service-area coverage explicit and provider-confirmed.
+7. Keep identity, registration, insurance and qualification evidence separate; payment must never create a trust label.
+8. Build the discovery directory before considering bookings, lead billing or business-management tools.
+
+**Research limitation:** Search-indexed public pages can omit details and may be stale. This addendum does not establish competitor conversion rates, provider satisfaction, lead quality, or the real-world accuracy of any verification claim.
