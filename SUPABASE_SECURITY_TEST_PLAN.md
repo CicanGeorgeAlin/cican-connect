@@ -114,8 +114,9 @@ No real provider applications, evidence uploads or customer enquiries until ever
 
 ## 8. Local PostgreSQL CI harness
 
-Files: `supabase/tests/bootstrap.sql`, `supabase/tests/workflow.sql`, and `.github/workflows/database-tests.yml`. The workflow starts a disposable PostgreSQL 16 service, creates synthetic `anon`, `authenticated` and `service_role` roles plus a minimal `auth.uid()` stub, applies migrations 0001 and 0002, and runs a limited integration suite. The database is ephemeral and contains no real people or provider data. Passing this suite validates migration execution and the specific tested paths against PostgreSQL; it does not validate Supabase Auth, Supabase API exposure settings, production secrets, backup/restore, or all security-plan cases. The Pages workflow remains separate; deployment workflow **48916355892** also passed for the same commit.
+Files: `supabase/tests/bootstrap.sql`, `supabase/tests/workflow.sql`, and `.github/workflows/database-tests.yml`. The workflow starts a disposable PostgreSQL 16 service, creates synthetic `anon`, `authenticated` and `service_role` roles plus a minimal `auth.uid()` stub, applies all twelve committed migrations in order (0001–0012), asserts that the active registry contains exactly 73 service identifiers and four Dublin service-area identifiers, and runs the synthetic role/workflow/affirmative-acceptance integration suite.
 
+The database is ephemeral and contains no real people or provider data. Passing this suite validates migration execution and only the specific paths exercised by the tests against PostgreSQL. It does not validate Supabase Auth, Supabase API exposure settings, production secrets, backup/restore, browser security, legal compliance or every P-/R-series case. It is not a live Supabase security test. The Pages workflow is separate and checks the static website before publishing it.
 
 ## 9. Expanded local integration cases
 
