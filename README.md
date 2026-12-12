@@ -119,3 +119,10 @@ GitHub Pages deployment **48972438323** passed the static smoke suite, Pages con
 
 
 The latest six-migration security verification is PostgreSQL 16 workflow **48972428952** and GitHub Pages deployment **48972438323**. Both completed successfully on 12 December 2026. The PostgreSQL suite includes direct authenticated reviewer-role UPDATE/DELETE denial; the Pages run passed the static smoke suite and deployment stages. No live Supabase project has been connected.
+
+
+## Independent-review configuration verification — 12 December 2026
+
+Migration 0007 adds the authenticated `require_independent_application_review` RPC. Ordinary reviewers cannot set the requirement; senior moderators can. The audit captures `auth.uid()` for authenticated actions. If a database-owner session supplies a misleading `configured_by` UUID without an authenticated identity, the trigger replaces it with NULL and records the event as `database_owner_session_unattributed`.
+
+PostgreSQL 16 workflow **48972657771** passed with all seven migrations and the complete synthetic integration suite. GitHub Pages deployment **48972727681** passed the static smoke tests and all publication stages. The live Supabase project remains unconnected; these are prototype CI results only.
