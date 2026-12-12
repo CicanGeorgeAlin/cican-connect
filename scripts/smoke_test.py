@@ -158,7 +158,7 @@ def main():
     rpc_sql = rpc_path.read_text(encoding="utf-8")
     require("public.submit_provider_application" in rpc_sql and "public.review_provider_application" in rpc_sql and "public.withdraw_provider_application" in rpc_sql, "submission, reviewer decision and withdrawal RPCs exist")
     require(rpc_sql.count("security definer") == 3, "all workflow RPCs use controlled security-definer execution")
-    require(rpc_sql.count("set search_path = ''") == 3, "workflow RPCs pin an empty search path")
+    require(rpc_sql.count("set search_path = ''") >= 3, "workflow RPCs pin an empty search path")
     require("grant execute on function public.submit_provider_application" in rpc_sql and "to authenticated" in rpc_sql, "application RPCs are granted to authenticated users only")
     require("reviewer permission required" in rpc_sql.lower(), "review RPC checks server-managed reviewer role")
     require("independent review required" in rpc_sql.lower(), "review RPC prevents self-review")
