@@ -121,5 +121,9 @@ The expanded `supabase/tests/workflow.sql` adds:
 - Reviewer cannot review an application submitted by the same account.
 - Arbitrary review status values are rejected.
 - Anonymous visitors can read the public directory projection but cannot write to it.
+- Authenticated applicants cannot write to the public directory projection.
+- Final application decisions cannot be reopened by a reviewer.
+- Applicants cannot withdraw after a final decision.
+- Audit DELETE is rejected as well as UPDATE.
 
-These checks run only in the disposable PostgreSQL 16 CI database using synthetic identities. Expanded workflow **48916684724** completed successfully on 12 December 2026. The corresponding Pages deployment **48916685005** also completed successfully. The expanded tests include the six cases listed above; do not describe the entire P01–P18/R01–R16 plan as complete because many listed cases remain design requirements or require the real Supabase environment.
+These checks run only in the disposable PostgreSQL 16 CI database using synthetic identities. Expanded workflow **48916684724** completed successfully on 12 December 2026. A further test expansion is now committed as `2108bcf94b0a546344a8d35fd2bf45f4b09acbf1`; it adds authenticated public-projection write denial, final-decision non-reopening, withdrawal-after-final-decision denial and audit DELETE rejection. Its CI result must be checked before those four new cases are marked passed. Do not describe the entire P01–P18/R01–R16 plan as complete because many listed cases remain design requirements or require the real Supabase environment.
