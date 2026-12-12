@@ -5,7 +5,8 @@ INSERT INTO auth.users(id,email) VALUES
  ('00000000-0000-4000-8000-000000000001','applicant-a@example.invalid'),
  ('00000000-0000-4000-8000-000000000002','applicant-b@example.invalid'),
  ('00000000-0000-4000-8000-000000000003','reviewer@example.invalid'),
- ('00000000-0000-4000-8000-000000000004','admin@example.invalid')
+ ('00000000-0000-4000-8000-000000000004','admin@example.invalid'),
+ ('00000000-0000-4000-8000-000000000005','reviewer-two@example.invalid')
 ON CONFLICT DO NOTHING;
 
 -- Test-only active versions are seeded by the database owner, never by browser roles.
@@ -58,6 +59,18 @@ BEGIN
     RAISE EXCEPTION 'FAIL: service role directly read reviewer role audit';
   EXCEPTION WHEN insufficient_privilege THEN
     RAISE NOTICE 'PASS: service role cannot read reviewer role audit';
+  END;
+  BEGIN
+    PERFORM 1 FROM private.reviewer_conflicts;
+    RAISE EXCEPTION 'FAIL: service role directly read reviewer conflicts';
+  EXCEPTION WHEN insufficient_privilege THEN
+    RAISE NOTICE 'PASS: service role cannot read reviewer conflicts';
+  END;
+  BEGIN
+    PERFORM 1 FROM private.application_review_controls;
+    RAISE EXCEPTION 'FAIL: service role directly read independent review controls';
+  EXCEPTION WHEN insufficient_privilege THEN
+    RAISE NOTICE 'PASS: service role cannot read independent review controls';
   END;
   BEGIN
     INSERT INTO public.provider_directory(public_slug,display_name,provider_publication_confirmed_at)
@@ -475,6 +488,117 @@ BEGIN
     END IF;
   END;
 END $$;
+
+-- Provision a second synthetic reviewer through the database-owner path.
+INSERT INTO private.reviewer_roles(user_id,role,assigned_by)
+VALUES ('00000000-0000-4000-8000-000000000005','reviewer','00000000-0000-4000-8000-000000000004');
+
+-- Create an application on which Reviewer One declares a conflict.
+SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000001';
+SET ROLE authenticated;
+INSERT INTO test_application_ids
+SELECT 'conflict', public.submit_provider_application(
+  'Synthetic Conflict Case','sole_trader','Owner','conflict@example.invalid','privacy-v1','terms-v1',true,true,true);
+RESET ROLE;
+
+SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000003';
+SET ROLE authenticated;
+DO $
+DECLARE v_id uuid;
+BEGIN
+  SELECT application_id INTO v_id FROM test_application_ids WHERE kind='conflict';
+  PERFORM public.declare_reviewer_conflict(v_id,'family_relationship');
+  BEGIN
+    PERFORM public.review_provider_application(v_id,'under_review','conflict_attempt','policy-v1');
+    RAISE EXCEPTION 'FAIL: reviewer with declared conflict acted on application';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM = 'Declared conflict of interest; reviewer cannot act on this application' THEN
+      RAISE NOTICE 'PASS: declared conflict blocks reviewer action';
+    ELSE
+      RAISE;
+    END IF;
+  END;
+END $;
+RESET ROLE;
+
+-- A different reviewer may act on the conflicted reviewer's case.
+SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000005';
+SET ROLE authenticated;
+DO $
+DECLARE v_id uuid; v_status text;
+BEGIN
+  SELECT application_id INTO v_id FROM test_application_ids WHERE kind='conflict';
+  v_status := public.review_provider_application(v_id,'under_review','independent_reviewer','policy-v1');
+  IF v_status <> 'under_review' THEN RAISE EXCEPTION 'FAIL: unconflicted reviewer could not proceed'; END IF;
+  RAISE NOTICE 'PASS: a different unconflicted reviewer can act';
+END $;
+RESET ROLE;
+
+-- Create an application that the database owner explicitly marks for two-person approval.
+SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000001';
+SET ROLE authenticated;
+INSERT INTO test_application_ids
+SELECT 'independent', public.submit_provider_application(
+  'Synthetic Independent Approval Case','sole_trader','Owner','independent@example.invalid','privacy-v1','terms-v1',true,true,true);
+RESET ROLE;
+
+INSERT INTO private.application_review_controls(
+  application_id,requires_independent_approval,requirement_reason_code,configured_by
+)
+SELECT application_id,true,'founder_or_family_connection','00000000-0000-4000-8000-000000000004'
+FROM test_application_ids WHERE kind='independent';
+
+-- First reviewer records a provisional approval; application is not finally approved.
+SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000003';
+SET ROLE authenticated;
+DO $
+DECLARE v_id uuid; v_status text;
+BEGIN
+  SELECT application_id INTO v_id FROM test_application_ids WHERE kind='independent';
+  v_status := public.review_provider_application(v_id,'approved_limited','first_review_pass','policy-v1');
+  IF v_status <> 'pending_independent_review' THEN
+    RAISE EXCEPTION 'FAIL: first approval did not require independent review';
+  END IF;
+  RAISE NOTICE 'PASS: first approval is held pending independent review';
+  BEGIN
+    PERFORM public.review_provider_application(v_id,'approved_limited','same_reviewer_second_pass','policy-v1');
+    RAISE EXCEPTION 'FAIL: first reviewer completed their own second approval';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM = 'Second independent reviewer required' THEN
+      RAISE NOTICE 'PASS: first reviewer cannot provide second approval';
+    ELSE
+      RAISE;
+    END IF;
+  END;
+END $;
+RESET ROLE;
+
+-- A distinct, unconflicted reviewer records the final decision.
+SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000005';
+SET ROLE authenticated;
+DO $
+DECLARE v_id uuid; v_status text;
+BEGIN
+  SELECT application_id INTO v_id FROM test_application_ids WHERE kind='independent';
+  v_status := public.review_provider_application(v_id,'approved_limited','second_review_pass','policy-v1');
+  IF v_status <> 'approved_limited' THEN RAISE EXCEPTION 'FAIL: second reviewer did not finalise approval'; END IF;
+  RAISE NOTICE 'PASS: distinct second reviewer completed final approval';
+END $;
+RESET ROLE;
+
+DO $
+DECLARE v_first uuid; v_second uuid; v_status text;
+BEGIN
+  SELECT first_approver_id,second_approver_id INTO v_first,v_second
+  FROM private.application_review_controls
+  WHERE application_id=(SELECT application_id FROM test_application_ids WHERE kind='independent');
+  SELECT application_status INTO v_status FROM private.provider_applications
+  WHERE id=(SELECT application_id FROM test_application_ids WHERE kind='independent');
+  IF v_first IS NULL OR v_second IS NULL OR v_first = v_second OR v_status <> 'approved_limited' THEN
+    RAISE EXCEPTION 'FAIL: independent approval identities/status not persisted correctly';
+  END IF;
+  RAISE NOTICE 'PASS: two distinct reviewer identities are stored for final approval';
+END $;
 
 -- Reviewer role changes and revocation are audited and the audit log is immutable.
 UPDATE private.reviewer_roles
