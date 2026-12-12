@@ -24,6 +24,9 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      - name: Run static website smoke tests
+        run: python3 scripts/smoke_test.py
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
