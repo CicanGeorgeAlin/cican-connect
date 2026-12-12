@@ -1396,7 +1396,7 @@ END $$;
 SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000001';
 SET ROLE authenticated;
 SELECT public.set_own_service_area(
-  (SELECT business_id FROM test_business_ids),2,'dublin_city',true
+  (SELECT business_id FROM test_business_ids),2,'fingal',true
 );
 RESET ROLE;
 
@@ -1404,7 +1404,7 @@ DO $$
 DECLARE v_status text; v_version integer;
 BEGIN
   SELECT approval_status INTO v_status FROM private.service_areas
-  WHERE business_id=(SELECT business_id FROM test_business_ids) AND area_id='dublin_city';
+  WHERE business_id=(SELECT business_id FROM test_business_ids) AND area_id='fingal';
   SELECT catalogue_version INTO v_version FROM private.business_profiles
   WHERE id=(SELECT business_id FROM test_business_ids);
   IF v_status<>'pending' OR v_version<>3 THEN
@@ -1416,13 +1416,13 @@ END $$;
 SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000001';
 SET ROLE authenticated;
 SELECT public.set_own_service_area(
-  (SELECT business_id FROM test_business_ids),3,'dublin_city',false
+  (SELECT business_id FROM test_business_ids),3,'fingal',false
 );
 DO $$
 BEGIN
   BEGIN
     PERFORM public.set_own_service_area(
-      (SELECT business_id FROM test_business_ids),3,'fingal',true
+      (SELECT business_id FROM test_business_ids),3,'south_dublin',true
     );
     RAISE EXCEPTION 'FAIL: stale catalogue version accepted for area edit';
   EXCEPTION WHEN raise_exception THEN
@@ -1437,7 +1437,7 @@ DO $$
 DECLARE v_status text; v_version integer; v_event_count integer;
 BEGIN
   SELECT approval_status INTO v_status FROM private.service_areas
-  WHERE business_id=(SELECT business_id FROM test_business_ids) AND area_id='dublin_city';
+  WHERE business_id=(SELECT business_id FROM test_business_ids) AND area_id='fingal';
   SELECT catalogue_version INTO v_version FROM private.business_profiles
   WHERE id=(SELECT business_id FROM test_business_ids);
   SELECT count(*) INTO v_event_count FROM private.review_events
