@@ -10,6 +10,8 @@ ON CONFLICT DO NOTHING;
 -- Test-only active versions are seeded by the database owner, never by browser roles.
 INSERT INTO private.active_application_documents(config_key,privacy_notice_version,provider_terms_version)
 VALUES ('active','privacy-v1','terms-v1');
+INSERT INTO private.active_review_policy(config_key,policy_version)
+VALUES ('active','policy-v1');
 
 CREATE TEMP TABLE test_application_ids (kind text PRIMARY KEY, application_id uuid NOT NULL);
 GRANT SELECT, INSERT ON test_application_ids TO authenticated;
@@ -144,6 +146,26 @@ RESET ROLE;
 -- A reviewer role is provisioned out-of-band by the database owner.
 INSERT INTO private.reviewer_roles(user_id,role)
 VALUES ('00000000-0000-4000-8000-000000000003','reviewer');
+
+-- A reviewer cannot stamp a decision with an outdated or invented policy version.
+SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000003';
+SET ROLE authenticated;
+DO $
+DECLARE v_id uuid;
+BEGIN
+  SELECT application_id INTO v_id FROM test_application_ids WHERE kind='a';
+  BEGIN
+    PERFORM public.review_provider_application(v_id,'under_review','old_policy_test','policy-old');
+    RAISE EXCEPTION 'FAIL: reviewer used a non-current policy version';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM = 'Review policy version is not current' THEN
+      RAISE NOTICE 'PASS: non-current review policy version rejected';
+    ELSE
+      RAISE;
+    END IF;
+  END;
+END $;
+RESET ROLE;
 
 -- Reviewer can move another person's application into review.
 SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000003';
