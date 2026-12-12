@@ -73,6 +73,12 @@ BEGIN
     RAISE NOTICE 'PASS: service role cannot read independent review controls';
   END;
   BEGIN
+    PERFORM 1 FROM private.application_review_control_events;
+    RAISE EXCEPTION 'FAIL: service role directly read independent review configuration audit';
+  EXCEPTION WHEN insufficient_privilege THEN
+    RAISE NOTICE 'PASS: service role cannot read independent review configuration audit';
+  END;
+  BEGIN
     INSERT INTO public.provider_directory(public_slug,display_name,provider_publication_confirmed_at)
     VALUES ('synthetic-service-forbidden','Must Not Publish',now());
     RAISE EXCEPTION 'FAIL: service role directly wrote public directory';
@@ -548,6 +554,20 @@ INSERT INTO private.application_review_controls(
 SELECT application_id,true,'founder_or_family_connection','00000000-0000-4000-8000-000000000004'
 FROM test_application_ids WHERE kind='independent';
 
+DO $$
+DECLARE v_count integer; v_reason text; v_actor uuid;
+BEGIN
+  SELECT count(*),max(requirement_reason_code),max(configured_by)
+  INTO v_count,v_reason,v_actor
+  FROM private.application_review_control_events
+  WHERE application_id=(SELECT application_id FROM test_application_ids WHERE kind='independent');
+  IF v_count <> 1 OR v_reason <> 'founder_or_family_connection'
+     OR v_actor <> '00000000-0000-4000-8000-000000000004' THEN
+    RAISE EXCEPTION 'FAIL: independent review configuration audit missing';
+  END IF;
+  RAISE NOTICE 'PASS: independent review configuration is audited';
+END $$;
+
 -- First reviewer records a provisional approval; application is not finally approved.
 SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000003';
 SET ROLE authenticated;
@@ -560,6 +580,18 @@ BEGIN
     RAISE EXCEPTION 'FAIL: first approval did not require independent review';
   END IF;
   RAISE NOTICE 'PASS: first approval is held pending independent review';
+  BEGIN
+    UPDATE private.application_review_controls
+    SET requires_independent_approval=false
+    WHERE application_id=v_id;
+    RAISE EXCEPTION 'FAIL: independent review requirement changed after first approval';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM = 'Independent review requirement is locked after first approval' THEN
+      RAISE NOTICE 'PASS: independent review requirement is locked after first approval';
+    ELSE
+      RAISE;
+    END IF;
+  END;
   BEGIN
     PERFORM public.review_provider_application(v_id,'approved_limited','same_reviewer_second_pass','policy-v1');
     RAISE EXCEPTION 'FAIL: first reviewer completed their own second approval';
@@ -598,6 +630,63 @@ BEGIN
     RAISE EXCEPTION 'FAIL: independent approval identities/status not persisted correctly';
   END IF;
   RAISE NOTICE 'PASS: two distinct reviewer identities are stored for final approval';
+END $$;
+
+-- An applicant may still withdraw while a second reviewer is pending.
+SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000001';
+SET ROLE authenticated;
+INSERT INTO test_application_ids
+SELECT 'withdraw-pending', public.submit_provider_application(
+  'Synthetic Pending Withdrawal Case','sole_trader','Owner','pending-withdraw@example.invalid','privacy-v1','terms-v1',true,true,true);
+RESET ROLE;
+
+INSERT INTO private.application_review_controls(
+  application_id,requires_independent_approval,requirement_reason_code,configured_by
+)
+SELECT application_id,true,'founder_or_family_connection','00000000-0000-4000-8000-000000000004'
+FROM test_application_ids WHERE kind='withdraw-pending';
+
+SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000003';
+SET ROLE authenticated;
+DO $$
+DECLARE v_id uuid; v_status text;
+BEGIN
+  SELECT application_id INTO v_id FROM test_application_ids WHERE kind='withdraw-pending';
+  v_status := public.review_provider_application(v_id,'approved_limited','first_pass','policy-v1');
+  IF v_status <> 'pending_independent_review' THEN RAISE EXCEPTION 'FAIL: expected pending independent review'; END IF;
+END $$;
+RESET ROLE;
+
+SET request.jwt.claim.sub = '00000000-0000-4000-8000-000000000001';
+SET ROLE authenticated;
+DO $$
+DECLARE v_id uuid; v_status text;
+BEGIN
+  SELECT application_id INTO v_id FROM test_application_ids WHERE kind='withdraw-pending';
+  v_status := public.withdraw_provider_application(v_id);
+  IF v_status <> 'withdrawn' THEN RAISE EXCEPTION 'FAIL: applicant could not withdraw pending independent review'; END IF;
+  RAISE NOTICE 'PASS: applicant can withdraw while independent review is pending';
+END $$;
+RESET ROLE;
+
+DO $$
+BEGIN
+  BEGIN
+    UPDATE private.application_review_control_events SET requirement_reason_code='tampered';
+    RAISE EXCEPTION 'FAIL: independent review config audit update unexpectedly succeeded';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM = 'application_review_control_events are append-only' THEN
+      RAISE NOTICE 'PASS: independent review configuration audit update rejected';
+    ELSE RAISE; END IF;
+  END;
+  BEGIN
+    DELETE FROM private.application_review_control_events;
+    RAISE EXCEPTION 'FAIL: independent review config audit delete unexpectedly succeeded';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM = 'application_review_control_events are append-only' THEN
+      RAISE NOTICE 'PASS: independent review configuration audit delete rejected';
+    ELSE RAISE; END IF;
+  END;
 END $$;
 
 -- Reviewer role changes and revocation are audited and the audit log is immutable.
