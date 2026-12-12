@@ -31,6 +31,8 @@ create or replace function public.submit_provider_application(
   p_private_contact_email text,
   p_privacy_notice_version text,
   p_provider_terms_version text,
+  p_privacy_notice_acknowledged boolean,
+  p_provider_terms_accepted boolean,
   p_accuracy_confirmed boolean
 )
 returns uuid
@@ -62,6 +64,12 @@ begin
      or p_provider_terms_version is null or length(trim(p_provider_terms_version)) not between 1 and 40 then
     raise exception 'Current privacy notice and provider terms versions are required';
   end if;
+  if p_privacy_notice_acknowledged is distinct from true then
+    raise exception 'Privacy notice acknowledgement is required';
+  end if;
+  if p_provider_terms_accepted is distinct from true then
+    raise exception 'Provider terms acceptance is required';
+  end if;
   if p_accuracy_confirmed is distinct from true then
     raise exception 'Accuracy and authority confirmation is required';
   end if;
@@ -69,11 +77,12 @@ begin
   insert into private.provider_applications (
     applicant_user_id, business_name, business_type, applicant_role,
     private_contact_email, application_status, privacy_notice_version,
-    provider_terms_version, accuracy_confirmed_at, submitted_at
+    provider_terms_version, privacy_notice_acknowledged_at, provider_terms_accepted_at,
+    accuracy_confirmed_at, submitted_at
   ) values (
     v_user_id, trim(p_business_name), p_business_type, trim(p_applicant_role),
     lower(trim(p_private_contact_email)), 'submitted', trim(p_privacy_notice_version),
-    trim(p_provider_terms_version), now(), now()
+    trim(p_provider_terms_version), now(), now(), now(), now()
   ) returning id into v_application_id;
 
   insert into private.review_events (
@@ -207,14 +216,14 @@ end;
 $$;
 
 -- Functions are callable only by authenticated users; each performs its own role/ownership check.
-revoke all on function public.submit_provider_application(text,text,text,text,text,text,boolean) from public, anon;
+revoke all on function public.submit_provider_application(text,text,text,text,text,text,boolean,boolean,boolean) from public, anon;
 revoke all on function public.review_provider_application(uuid,text,text,text) from public, anon;
 revoke all on function public.withdraw_provider_application(uuid) from public, anon;
-grant execute on function public.submit_provider_application(text,text,text,text,text,text,boolean) to authenticated;
+grant execute on function public.submit_provider_application(text,text,text,text,text,text,boolean,boolean,boolean) to authenticated;
 grant execute on function public.review_provider_application(uuid,text,text,text) to authenticated;
 grant execute on function public.withdraw_provider_application(uuid) to authenticated;
 
-comment on function public.submit_provider_application(text,text,text,text,text,text,boolean) is
+comment on function public.submit_provider_application(text,text,text,text,text,text,boolean,boolean,boolean) is
   'Authenticated provider submission RPC. Stores private application data; prototype only.';
 comment on function public.review_provider_application(uuid,text,text,text) is
   'Reviewer-only status decision RPC. Does not publish a public profile.';
