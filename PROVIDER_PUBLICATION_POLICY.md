@@ -171,3 +171,8 @@ Do not implement or enable a public publication RPC until:
 - the founder explicitly approves the live provider pilot.
 
 **Current state:** documentation only. No live provider data, public provider inventory, publication function or operational review team exists.
+
+
+## 10. Independent application review is not publication approval
+
+The prototype's migration 0004 can require a second, distinct reviewer for an application decision when a database owner explicitly flags that application. A declared conflict blocks that reviewer from acting. This is an application-level control only. It does not satisfy all publication gates above, does not approve the exact provider-confirmed public profile version, and does not create a public directory record. Publication still requires its own separate, version-specific provider confirmation and independent publication review workflow.
