@@ -27,7 +27,7 @@ class SiteParser(HTMLParser):
         attrs = dict(attrs)
         if attrs.get("id"):
             self.ids.add(attrs["id"])
-        if tag == "a" and attrs.get("href", "").startswith("#"):
+        if tag == "a" and attrs.get("href", "").startswith("#") and len(attrs["href"]) > 1:
             self.internal_links.append(attrs["href"][1:])
         if tag == "button" and attrs.get("class") == "cat":
             self.categories.append(attrs.get("data-name", ""))
