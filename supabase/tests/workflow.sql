@@ -152,8 +152,11 @@ VALUES ('00000000-0000-4000-8000-000000000003','reviewer','00000000-0000-4000-80
 DO $
 DECLARE v_count integer; v_actor uuid; v_session text;
 BEGIN
-  SELECT count(*), max(actor_id), max(database_session_user)
-    INTO v_count, v_actor, v_session
+  SELECT count(*) INTO v_count
+  FROM private.reviewer_role_events
+  WHERE subject_user_id='00000000-0000-4000-8000-000000000003'
+    AND event_type='role_assigned' AND new_role='reviewer';
+  SELECT actor_id, database_session_user INTO v_actor, v_session
   FROM private.reviewer_role_events
   WHERE subject_user_id='00000000-0000-4000-8000-000000000003'
     AND event_type='role_assigned' AND new_role='reviewer';
