@@ -31,6 +31,7 @@ The static homepage introduces the Irish-inspired brand, eight launch service fa
 - [First provider conversation guide](PROVIDER_CONVERSATION_GUIDE.md) — respectful 15–20 minute interview script and founder review process.
 - [Customer demand research plan](CUSTOMER_DEMAND_RESEARCH.md) — Dublin resident interviews, search-demand evidence, category scoring and privacy gates.
 - [Category intelligence matrix](CATEGORY_INTELLIGENCE_MATRIX.md) — provisional eight-category scoring, first-pilot recommendation and evidence gates.
+- [First MVP blueprint](MVP_BLUEPRINT.md) — first directory scope, user journeys, architecture boundaries, privacy/security gates and delivery stages.
 - [Competitor research](COMPETITOR_RESEARCH.md) — dated public-source desk review of YourPro, FindPro, OnlineTradesmen.ie, StarOfService and IrishServices.ie.
 - [Visual design system](DESIGN_SYSTEM.md) — midnight/forest foundation with restrained Irish tricolour accents and CICAN lime actions.
 - `robots.txt`, `sitemap.xml` and `favicon.svg` — initial crawler, sitemap and browser identity files.
