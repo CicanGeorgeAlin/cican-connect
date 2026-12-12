@@ -63,12 +63,22 @@ create table if not exists private.service_offerings (
   taxonomy_service_id text not null,
   provider_description text,
   exclusions text,
+  price_type text check (price_type in ('fixed','from','estimate','quote_required')),
+  price_amount numeric(12,2) check (price_amount is null or price_amount >= 0),
+  price_currency text not null default 'EUR' check (price_currency = 'EUR'),
+  price_unit text,
+  price_inclusions text,
+  price_exclusions text,
+  price_updated_at timestamptz,
   approval_status text not null default 'pending'
     check (approval_status in ('pending','approved','restricted','rejected','withdrawn')),
   approved_scope text,
   reviewer_id uuid references auth.users(id),
   decision_at timestamptz,
-  unique (business_id, taxonomy_service_id)
+  unique (business_id, taxonomy_service_id),
+  constraint service_price_amount_required check (
+    price_type is null or price_type = 'quote_required' or price_amount is not null
+  )
 );
 
 create table if not exists private.service_areas (
