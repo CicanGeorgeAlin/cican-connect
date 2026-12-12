@@ -78,6 +78,8 @@ Use a status for each individual claim, not one universal verification badge:
 
 Public wording must explain what the check means and what it does not mean. An insurance document review does not guarantee that a particular job is covered. An identity check does not prove competence. A registration check does not imply government endorsement of CICAN CONNECT.
 
+Before reviewing a service claim, use the [Dublin Provider Evidence Matrix](PROVIDER_EVIDENCE_MATRIX.md). It distinguishes statutory registration/permit checks from optional platform due diligence and job-specific permissions. If a service is not covered or its legal position is uncertain, keep it unpublished and escalate for a service-specific review.
+
 ## 6. Review checklist
 
 For every application:
