@@ -219,3 +219,8 @@ The Chromium browser suite now exercises the provider service editor's temporary
 ## Stage 40 — release record accuracy
 
 The static smoke suite now checks that the README describes Stage 37 browser checks as completed, records the successful Stage 39 deployment, and contains no stale “pending verification” statement. This prevents a successful release from being documented as unfinished. The check validates repository documentation only; it does not query GitHub Actions or independently establish deployment status. The linked run record is the evidence for the reported deployment result.
+
+
+## Stage 41 — duplicate-service re-selection regression
+
+The provider-editor Chromium test now changes to a different service and then re-selects the service already present in the temporary draft before checking that the add action is disabled. This exercises the actual selection-change path rather than relying on an already-selected radio control. Synthetic browser data only; no application is submitted or stored.
