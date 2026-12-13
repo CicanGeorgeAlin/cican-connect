@@ -134,9 +134,10 @@ with sync_playwright() as p:
                       "service editor adds a valid service to the temporary draft")
                 check(page.locator("#draftItems .draft").count() == 1,
                       "service editor displays the newly added draft service")
+                page.locator("#serviceList input[type=radio]").nth(1).check()
                 first.check()
                 check(page.locator("#addService").is_disabled(),
-                      "service editor prevents adding the same service twice")
+                      "service editor re-selects an existing draft and prevents adding it twice")
                 page.locator(".area input[value='dublin_city']").check()
                 check("Dublin City" in page.locator("#areaSummary").inner_text(),
                       "service editor reflects explicitly selected coverage")
