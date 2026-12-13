@@ -78,6 +78,8 @@ The static homepage introduces the Irish-inspired brand, eight service families 
 
 - [Platform security architecture review](PLATFORM_SECURITY_ARCHITECTURE_REVIEW.md) — Stage 35 repository/source assessment, risk register, trust boundaries, synthetic verification plan and explicit no-go gates; preliminary design review only, not a penetration test or certification.
 
+- [Pages artifact allowlist](scripts/prepare_site.py) and [artifact audit](scripts/audit_site_artifact.py) — Stage 36 builds a minimal static-site artifact from explicit public files and rejects unlisted files, hidden files, symlinks and source/configuration file types before deployment.
+
 ## Roadmap
 1. Competitor and product research — desk research and product specification documented; deeper browser-level UX audit remains.
 2. Brand, accessibility and UX system — initial responsive homepage committed; small-text contrast adjusted; automated static smoke checks added to deployment; full screen-reader, keyboard and device testing remains.
