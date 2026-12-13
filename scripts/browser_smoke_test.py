@@ -124,6 +124,14 @@ with sync_playwright() as p:
                 page.locator("#searchForm button[type=submit]").click()
                 check("Gardens & outdoor services" in page.locator("#searchResult").inner_text(),
                       "homepage search resolves landscaper to outdoor services")
+                page.locator("#serviceSearch").fill("  garden   maintenance  ")
+                page.locator("#searchForm button[type=submit]").click()
+                check("Gardens & outdoor services" in page.locator("#searchResult").inner_text(),
+                      "homepage search collapses repeated and surrounding whitespace")
+                page.locator("#serviceSearch").fill("plumbing / heating")
+                page.locator("#searchForm button[type=submit]").click()
+                check("Building & skilled trades" in page.locator("#searchResult").inner_text(),
+                      "homepage search normalizes punctuation between service terms")
                 page.locator("#serviceSearch").fill("   ")
                 page.locator("#searchForm button[type=submit]").click()
                 check("Type a service to search" in page.locator("#searchResult").inner_text(),
