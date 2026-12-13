@@ -456,6 +456,36 @@ def main():
         "DATA_LIFECYCLE_AND_RETENTION_SCHEDULE_FRAMEWORK.md" in (ROOT / "README.md").read_text(encoding="utf-8"),
         "README indexes the data lifecycle and retention framework",
     )
+    rights_path = ROOT / "DATA_SUBJECT_RIGHTS_AND_PRIVACY_OPERATIONS_WORKFLOW.md"
+    require(rights_path.is_file(), "data subject rights and privacy operations workflow exists")
+    rights = rights_path.read_text(encoding="utf-8")
+    require(
+        all(term in rights for term in [
+            "Rights and request types",
+            "Intake: minimum request information",
+            "Identity and authority verification",
+            "Case lifecycle and responsibilities",
+            "Search and data mapping",
+            "Decision framework by right",
+            "Third-party recipients and processors",
+            "Response and legal timing",
+            "Audit, security and record minimisation",
+            "Required synthetic tests",
+            "Launch gates",
+        ]),
+        "rights workflow covers request types, identity, search, decisions, processors and launch controls",
+    )
+    require(
+        "This design deliberately does not invent a deadline or service-level promise" in rights
+        and "NO-GO for live privacy-rights intake" in rights
+        and "This document creates no privacy request portal" in rights
+        and "No SQL is run" in rights,
+        "rights workflow avoids invented deadlines and preserves no-live-intake boundary",
+    )
+    require(
+        "DATA_SUBJECT_RIGHTS_AND_PRIVACY_OPERATIONS_WORKFLOW.md" in (ROOT / "README.md").read_text(encoding="utf-8"),
+        "README indexes data subject rights workflow",
+    )
     test_plan = (ROOT / "SUPABASE_SECURITY_TEST_PLAN.md").read_text(encoding="utf-8")
     require("Synthetic test identities" in test_plan and "Expected result" in test_plan, "security plan defines synthetic role tests and expected outcomes")
     bootstrap_path = ROOT / "supabase" / "tests" / "bootstrap.sql"
