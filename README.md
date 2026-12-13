@@ -234,3 +234,7 @@ The Chromium suite now checks service-search aliases (including “sparky” and
 ## Stage 43 — search normalization regression
 
 The homepage browser tests now additionally verify case-insensitive service search and two more realistic aliases: “bike repair” and “landscaper”. These checks run in desktop and mobile Chromium against the built static site and use no external services or customer data.
+
+## Stage 44 — whitespace and punctuation search regression
+
+The homepage browser suite additionally checks that surrounding/repeated whitespace is collapsed and punctuation between service terms is normalized (for example, “plumbing / heating”). These are synthetic desktop/mobile Chromium checks against the static artifact; they do not send searches to a server or imply live provider availability.
