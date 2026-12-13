@@ -119,6 +119,33 @@ with sync_playwright() as p:
                       "service editor selection updates the selected service")
                 check(page.locator("#addService").is_enabled(),
                       "service editor enables draft action after a valid selection")
+                # Exercise price validation, local draft lifecycle and explicit area selection.
+                dialogs = []
+                page.on("dialog", lambda dialog: (dialogs.append(dialog.message), dialog.accept()))
+                page.locator("#priceType").select_option("fixed")
+                page.locator("#addService").click()
+                check(bool(dialogs) and "amount" in dialogs[-1].lower(),
+                      "service editor rejects a priced declaration without amount and unit")
+                page.locator("#amount").fill("85")
+                page.locator("#unit").fill("per hour")
+                page.locator("#description").fill("Synthetic browser-test description.")
+                page.locator("#addService").click()
+                check(page.locator("#draftCount").inner_text() == "1",
+                      "service editor adds a valid service to the temporary draft")
+                check(page.locator("#draftItems .draft").count() == 1,
+                      "service editor displays the newly added draft service")
+                first.check()
+                check(page.locator("#addService").is_disabled(),
+                      "service editor prevents adding the same service twice")
+                page.locator(".area input[value='dublin_city']").check()
+                check("Dublin City" in page.locator("#areaSummary").inner_text(),
+                      "service editor reflects explicitly selected coverage")
+                page.locator("#reviewDraft").click()
+                check("Nothing has been saved or submitted" in page.locator("#reviewStatus").inner_text(),
+                      "service editor review message confirms the draft is not submitted")
+                page.locator("#draftItems button[data-remove]").click()
+                check(page.locator("#draftCount").inner_text() == "0",
+                      "service editor removes a draft entry and updates the count")
 
             check(not page_errors, f"{filename} has no uncaught JavaScript errors")
             page.close()
