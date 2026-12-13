@@ -80,9 +80,13 @@ The static homepage introduces the Irish-inspired brand, eight service families 
 
 - [Pages artifact allowlist](scripts/prepare_site.py) and [artifact audit](scripts/audit_site_artifact.py) — Stage 36 builds a minimal static-site artifact from explicit public files and rejects unlisted files, hidden files, symlinks and source/configuration file types before deployment.
 
+## Stage 37 — browser-level release checks
+
+The Pages workflow now installs Playwright/Chromium in its disposable GitHub Actions runner and tests the exact allowlisted `_site/` artifact at desktop (1365px) and mobile (390px) viewports before publication. The browser suite checks page loading, document language/title, horizontal overflow, same-site and fragment links, uncaught JavaScript errors, homepage service search, directory empty-state filtering, and rendering/selection behaviour in the 73-service editor. These are repeatable Chromium CI checks, not a substitute for manual assistive-technology testing or a broad device matrix. Results are pending the current workflow run.
+
 ## Roadmap
 1. Competitor and product research — desk research and product specification documented; deeper browser-level UX audit remains.
-2. Brand, accessibility and UX system — initial responsive homepage committed; small-text contrast adjusted; automated static smoke checks added to deployment; full screen-reader, keyboard and device testing remains.
+2. Brand, accessibility and UX system — initial responsive homepage committed; small-text contrast adjusted; automated static and Chromium desktop/mobile smoke checks added to deployment; full screen-reader, keyboard and broader device testing remains.
 3. Searchable Dublin service taxonomy — homepage categories aligned to the eight launch families; client-side service-term matching and common aliases implemented; 13 sample searches passed in a local JavaScript harness; demand validation and real browser/mobile QA remain.
 4. Provider onboarding and evidence workflow — process and minimum-data requirements documented; implementation waits for secure backend and privacy/legal review.
 5. Secure backend, moderation and privacy controls — private schema/RPC scaffolds and synthetic PostgreSQL tests are in place; explicit notice acknowledgement and provider-terms acceptance are now required in the submission prototype; live Supabase validation remains outstanding.
