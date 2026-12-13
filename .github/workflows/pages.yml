@@ -27,6 +27,9 @@ jobs:
       - name: Run static website smoke tests
         run: python3 scripts/smoke_test.py
 
+      - name: Run platform security review smoke tests
+        run: python3 scripts/security_review_smoke_test.py
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
