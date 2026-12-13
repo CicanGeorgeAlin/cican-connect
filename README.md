@@ -204,3 +204,8 @@ PostgreSQL 16 integration workflow [48977464365](https://github.com/CicanGeorgeA
 GitHub Pages deployment [48979464492](https://github.com/CicanGeorgeAlin/cican-connect/actions/runs/48979464492) completed successfully after the final editor and smoke-test updates. All static smoke checks passed, including 73 unique controlled service identifiers, the four allowed Dublin areas, canonical metadata, and checks that the preview does not transmit or persist draft data. The editor is published at https://cicangeorgealin.github.io/cican-connect/provider-service-editor-preview.html.
 
 PostgreSQL 16 integration workflow [48977464365](https://github.com/CicanGeorgeAlin/cican-connect/actions/runs/48977464365) passed all twelve migrations and the synthetic workflow integration suite. Neither CI run is a live Supabase or production security test. The Supabase account/project remains unconnected; no real applications or customer data are collected.
+
+
+## Stage 38 — accessibility and keyboard release checks
+
+The browser release suite now injects the pinned axe-core 4.10.3 engine into the exact allowlisted Pages artifact at desktop and mobile viewports. It audits WCAG 2.0/2.1 A/AA and axe best-practice rules, fails publication on critical or serious findings, and checks that keyboard Tab reaches a visible control with a visible focus treatment. These automated checks are a practical regression screen, not a WCAG conformance assessment, accessibility certification or substitute for assistive-technology testing and human review. The workflow installs axe-core only in its disposable CI runner; it is not shipped in the public website artifact.
