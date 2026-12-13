@@ -428,6 +428,34 @@ def main():
         "PROVIDER_DATA_PROTECTION_AND_PRIVACY_FRAMEWORK.md" in (ROOT / "README.md").read_text(encoding="utf-8"),
         "README indexes the provider privacy framework",
     )
+    lifecycle_path = ROOT / "DATA_LIFECYCLE_AND_RETENTION_SCHEDULE_FRAMEWORK.md"
+    require(lifecycle_path.is_file(), "data lifecycle and retention framework exists")
+    lifecycle = lifecycle_path.read_text(encoding="utf-8")
+    require(
+        all(term in lifecycle for term in [
+            "Record-by-record lifecycle matrix",
+            "Retention schedule register — mandatory fields",
+            "Holds, disputes and exceptions",
+            "Deletion and anonymisation execution model",
+            "Public removal and cache propagation",
+            "Backups, restores and disaster recovery",
+            "User rights and deletion requests",
+            "Required synthetic tests",
+            "Approval and implementation gates",
+        ]),
+        "lifecycle framework covers record triggers, holds, deletion, backups, rights and tests",
+    )
+    require(
+        "no numeric retention periods" in lifecycle.lower()
+        and "No retention schedule values are activated" in lifecycle
+        and "NO-GO for live provider/customer data" in lifecycle
+        and "No deletion job" in lifecycle,
+        "lifecycle framework leaves periods to legal review and creates no live deletion or collection system",
+    )
+    require(
+        "DATA_LIFECYCLE_AND_RETENTION_SCHEDULE_FRAMEWORK.md" in (ROOT / "README.md").read_text(encoding="utf-8"),
+        "README indexes the data lifecycle and retention framework",
+    )
     test_plan = (ROOT / "SUPABASE_SECURITY_TEST_PLAN.md").read_text(encoding="utf-8")
     require("Synthetic test identities" in test_plan and "Expected result" in test_plan, "security plan defines synthetic role tests and expected outcomes")
     bootstrap_path = ROOT / "supabase" / "tests" / "bootstrap.sql"
