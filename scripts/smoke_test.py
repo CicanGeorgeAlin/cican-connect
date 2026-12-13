@@ -646,7 +646,7 @@ def main():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     require("Stage 37 — browser-level release checks" in readme and "The completed browser run passed" in readme, "README records completed Stage 37 browser checks")
     require("Stage 39 — provider editor interaction regression" in readme and "49068319607" in readme, "README records the successful Stage 39 deployment")
-    require("Results are pending verification in GitHub Actions" not in readme, "README contains no stale pending deployment statement")
+    require("Results are pending the current workflow run." not in readme, "Stage 37 deployment section contains no stale pending status")
     print("CICAN CONNECT static release smoke checks passed.")
 
 if __name__ == "__main__":
