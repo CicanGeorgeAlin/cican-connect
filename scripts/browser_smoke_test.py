@@ -73,7 +73,7 @@ with sync_playwright() as p:
             elif filename == "provider-service-editor-preview.html":
                 check(page.locator("#serviceList .service-option").count() == 73,
                       "service editor renders all 73 controlled services")
-                first = page.locator("#serviceList input[type=checkbox]").first
+                first = page.locator("#serviceList input[type=radio]").first
                 first.check()
                 check(page.locator("#selectedTitle").inner_text() != "Select a service above",
                       "service editor selection updates the selected service")
