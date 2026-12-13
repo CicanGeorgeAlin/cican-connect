@@ -547,6 +547,38 @@ def main():
         "SECURITY_INCIDENT_AND_DATA_BREACH_RESPONSE_PLAN.md" in (ROOT / "README.md").read_text(encoding="utf-8"),
         "README indexes security incident response plan",
     )
+    continuity_path = ROOT / "BUSINESS_CONTINUITY_AND_DISASTER_RECOVERY_PLAN.md"
+    require(continuity_path.is_file(), "business continuity and disaster recovery plan exists")
+    continuity = continuity_path.read_text(encoding="utf-8")
+    require(
+        all(term in continuity for term in [
+            "Continuity objectives and service priorities",
+            "Scenarios covered",
+            "Dependency and asset register",
+            "Source control and static website recovery",
+            "Database recovery readiness",
+            "Backup strategy and protection",
+            "Restore sequence and integrity gates",
+            "Migration and release failure",
+            "Account and key-person continuity",
+            "Testing and exercises",
+            "Required synthetic tests",
+            "Approval and implementation gates",
+        ]),
+        "continuity plan covers dependencies, source recovery, database backups, restore and exercises",
+    )
+    require(
+        "No managed scheduled backups were confirmed" in continuity
+        and "Do not invent recovery time objectives (RTO)" in continuity
+        and "This plan creates no backups" in continuity
+        and "NO-GO for production data" in continuity
+        and "No SQL is run" in continuity,
+        "continuity plan avoids invented recovery guarantees and preserves no-live-data boundary",
+    )
+    require(
+        "BUSINESS_CONTINUITY_AND_DISASTER_RECOVERY_PLAN.md" in (ROOT / "README.md").read_text(encoding="utf-8"),
+        "README indexes business continuity and disaster recovery plan",
+    )
     test_plan = (ROOT / "SUPABASE_SECURITY_TEST_PLAN.md").read_text(encoding="utf-8")
     require("Synthetic test identities" in test_plan and "Expected result" in test_plan, "security plan defines synthetic role tests and expected outcomes")
     bootstrap_path = ROOT / "supabase" / "tests" / "bootstrap.sql"
