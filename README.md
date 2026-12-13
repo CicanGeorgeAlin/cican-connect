@@ -242,3 +242,7 @@ The homepage browser suite additionally checks that surrounding/repeated whitesp
 ## Stage 45 — diacritic-insensitive search regression
 
 The homepage browser suite additionally checks that an accented service query (for example, “électrician”) matches the corresponding unaccented catalogue term. This exercises the existing Unicode normalization path in desktop and mobile Chromium using synthetic input only; it does not add provider records or transmit search data.
+
+## Stage 46 — cross-category service alias coverage
+
+The homepage browser suite now exercises additional everyday search terms across building trades, cleaning, moving, vehicle services, business/digital services and events/creative services. These synthetic alias cases run at desktop and mobile sizes against the static artifact; they validate category matching only and do not imply that providers in those categories are currently listed or available.
