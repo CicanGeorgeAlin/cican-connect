@@ -486,6 +486,36 @@ def main():
         "DATA_SUBJECT_RIGHTS_AND_PRIVACY_OPERATIONS_WORKFLOW.md" in (ROOT / "README.md").read_text(encoding="utf-8"),
         "README indexes data subject rights workflow",
     )
+    governance_path = ROOT / "PRIVACY_GOVERNANCE_AND_ACCOUNTABILITY_FRAMEWORK.md"
+    require(governance_path.is_file(), "privacy governance and accountability framework exists")
+    governance = governance_path.read_text(encoding="utf-8")
+    require(
+        all(term in governance for term in [
+            "Governance roles — proposed, not appointed",
+            "Decision-rights matrix",
+            "Conflicts of interest and independence",
+            "Policy and control register",
+            "Change control and policy review",
+            "Accountability evidence and records",
+            "Training and operational readiness",
+            "Monitoring, assurance and corrective action",
+            "Public transparency and accountability reporting",
+            "Required synthetic tests",
+            "Approval and implementation gates",
+        ]),
+        "privacy governance covers accountable roles, separation, policy changes, assurance and transparency",
+    )
+    require(
+        "This document appoints nobody" in governance
+        and "does not certify legal compliance" in governance
+        and "NO-GO for live personal-data processing" in governance
+        and "No SQL is run" in governance,
+        "privacy governance does not invent appointments, compliance claims or live processing",
+    )
+    require(
+        "PRIVACY_GOVERNANCE_AND_ACCOUNTABILITY_FRAMEWORK.md" in (ROOT / "README.md").read_text(encoding="utf-8"),
+        "README indexes privacy governance framework",
+    )
     test_plan = (ROOT / "SUPABASE_SECURITY_TEST_PLAN.md").read_text(encoding="utf-8")
     require("Synthetic test identities" in test_plan and "Expected result" in test_plan, "security plan defines synthetic role tests and expected outcomes")
     bootstrap_path = ROOT / "supabase" / "tests" / "bootstrap.sql"
