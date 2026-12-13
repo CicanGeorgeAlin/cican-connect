@@ -238,3 +238,7 @@ The homepage browser tests now additionally verify case-insensitive service sear
 ## Stage 44 — whitespace and punctuation search regression
 
 The homepage browser suite additionally checks that surrounding/repeated whitespace is collapsed and punctuation between service terms is normalized (for example, “plumbing / heating”). These are synthetic desktop/mobile Chromium checks against the static artifact; they do not send searches to a server or imply live provider availability.
+
+## Stage 45 — diacritic-insensitive search regression
+
+The homepage browser suite additionally checks that an accented service query (for example, “électrician”) matches the corresponding unaccented catalogue term. This exercises the existing Unicode normalization path in desktop and mobile Chromium using synthetic input only; it does not add provider records or transmit search data.
