@@ -643,6 +643,10 @@ def main():
     require("service role cannot alter active document versions" in workflow_tests, "database integration tests protect active document configuration from service-role writes")
     require("service role has no direct private-table access" in workflow_tests and "service role cannot directly write public directory" in workflow_tests, "database integration tests deny service-role direct private access and public writes")
     require("Local PostgreSQL CI harness" in test_plan, "security plan documents the limits of local PostgreSQL integration")
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    require("Stage 37 — browser-level release checks" in readme and "The completed browser run passed" in readme, "README records completed Stage 37 browser checks")
+    require("Stage 39 — provider editor interaction regression" in readme and "49068319607" in readme, "README records the successful Stage 39 deployment")
+    require("Results are pending verification in GitHub Actions" not in readme, "README contains no stale pending deployment statement")
     print("CICAN CONNECT static release smoke checks passed.")
 
 if __name__ == "__main__":
