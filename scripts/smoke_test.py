@@ -516,6 +516,37 @@ def main():
         "PRIVACY_GOVERNANCE_AND_ACCOUNTABILITY_FRAMEWORK.md" in (ROOT / "README.md").read_text(encoding="utf-8"),
         "README indexes privacy governance framework",
     )
+    incident_path = ROOT / "SECURITY_INCIDENT_AND_DATA_BREACH_RESPONSE_PLAN.md"
+    require(incident_path.is_file(), "security incident and data breach response plan exists")
+    incident = incident_path.read_text(encoding="utf-8")
+    require(
+        all(term in incident for term in [
+            "What counts as an incident",
+            "Severity and triage",
+            "Reporting and escalation route",
+            "Immediate containment",
+            "Evidence preservation and investigation",
+            "Personal data breach assessment",
+            "Notification and communication assessment",
+            "Recovery and safe restoration",
+            "Vendor and processor incidents",
+            "Incident closure and lessons learned",
+            "Required synthetic tests",
+            "Approval and implementation gates",
+        ]),
+        "incident plan covers detection, triage, containment, evidence, breach assessment, recovery and closure",
+    )
+    require(
+        "This document creates no alerting" in incident
+        and "Do not invent or promise statutory deadlines" in incident
+        and "NO-GO for live incident-response claims or personal-data processing" in incident
+        and "No SQL is run" in incident,
+        "incident plan avoids false operational claims and invented notification deadlines",
+    )
+    require(
+        "SECURITY_INCIDENT_AND_DATA_BREACH_RESPONSE_PLAN.md" in (ROOT / "README.md").read_text(encoding="utf-8"),
+        "README indexes security incident response plan",
+    )
     test_plan = (ROOT / "SUPABASE_SECURITY_TEST_PLAN.md").read_text(encoding="utf-8")
     require("Synthetic test identities" in test_plan and "Expected result" in test_plan, "security plan defines synthetic role tests and expected outcomes")
     bootstrap_path = ROOT / "supabase" / "tests" / "bootstrap.sql"
