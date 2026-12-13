@@ -76,6 +76,8 @@ The static homepage introduces the Irish-inspired brand, eight service families 
 - [Visual design system](DESIGN_SYSTEM.md) — midnight/forest foundation with restrained Irish tricolour accents and CICAN lime actions.
 - `robots.txt`, `sitemap.xml` and `favicon.svg` — initial crawler, sitemap and browser identity files.
 
+- [Platform security architecture review](PLATFORM_SECURITY_ARCHITECTURE_REVIEW.md) — Stage 35 repository/source assessment, risk register, trust boundaries, synthetic verification plan and explicit no-go gates; preliminary design review only, not a penetration test or certification.
+
 ## Roadmap
 1. Competitor and product research — desk research and product specification documented; deeper browser-level UX audit remains.
 2. Brand, accessibility and UX system — initial responsive homepage committed; small-text contrast adjusted; automated static smoke checks added to deployment; full screen-reader, keyboard and device testing remains.
