@@ -112,6 +112,18 @@ with sync_playwright() as p:
                 page.locator("#searchForm button[type=submit]").click()
                 check("Building & skilled trades" in page.locator("#searchResult").inner_text(),
                       "homepage search resolves plumber to the trades category")
+                page.locator("#serviceSearch").fill("GARDENER")
+                page.locator("#searchForm button[type=submit]").click()
+                check("Gardens & outdoor services" in page.locator("#searchResult").inner_text(),
+                      "homepage search is case-insensitive")
+                page.locator("#serviceSearch").fill("bike repair")
+                page.locator("#searchForm button[type=submit]").click()
+                check("Vehicle services" in page.locator("#searchResult").inner_text(),
+                      "homepage search resolves a multi-word vehicle-service alias")
+                page.locator("#serviceSearch").fill("landscaper")
+                page.locator("#searchForm button[type=submit]").click()
+                check("Gardens & outdoor services" in page.locator("#searchResult").inner_text(),
+                      "homepage search resolves landscaper to outdoor services")
                 page.locator("#serviceSearch").fill("   ")
                 page.locator("#searchForm button[type=submit]").click()
                 check("Type a service to search" in page.locator("#searchResult").inner_text(),
