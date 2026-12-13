@@ -43,6 +43,9 @@ jobs:
           python3 -m pip install --disable-pip-version-check playwright==1.58.0
           python3 -m playwright install --with-deps chromium
 
+      - name: Install pinned accessibility audit engine
+        run: npm install --no-save --package-lock=false --ignore-scripts axe-core@4.10.3
+
       - name: Serve the exact Pages artifact
         run: |
           python3 -m http.server 8765 --directory _site > /tmp/cican-connect-http.log 2>&1 &
