@@ -209,3 +209,8 @@ PostgreSQL 16 integration workflow [48977464365](https://github.com/CicanGeorgeA
 ## Stage 38 — accessibility and keyboard release checks
 
 The browser release suite now injects the pinned axe-core 4.10.3 engine into the exact allowlisted Pages artifact at desktop and mobile viewports. It audits WCAG 2.0/2.1 A/AA and axe best-practice rules, fails publication on critical or serious findings, and checks that keyboard Tab reaches a visible control with a visible focus treatment. These automated checks are a practical regression screen, not a WCAG conformance assessment, accessibility certification or substitute for assistive-technology testing and human review. The workflow installs axe-core only in its disposable CI runner; it is not shipped in the public website artifact.
+
+
+## Stage 39 — provider editor interaction regression
+
+The Chromium browser suite now exercises the provider service editor's temporary draft lifecycle: missing price amount/unit validation, successful fixed-price draft creation, duplicate-service prevention, explicit Dublin City coverage selection, non-submission review messaging and draft removal. Tests use synthetic values in an isolated browser page only; no provider data is transmitted or stored. These checks complement the Stage 38 accessibility regression screen and do not activate a live application or backend.
