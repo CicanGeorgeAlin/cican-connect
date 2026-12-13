@@ -229,3 +229,8 @@ The provider-editor Chromium test now changes to a different service and then re
 ## Stage 42 — customer search and directory interaction regression
 
 The Chromium suite now checks service-search aliases (including “sparky” and “plumber”), unmatched and blank queries, accessible match highlighting, direct category selection, required directory filters, honest no-live-listings messaging, changed-area results and a second service/area combination. All interactions run with synthetic inputs in the isolated static artifact; they do not contact providers, transmit searches or create customer records. These checks verify the preview behaviour only, not live provider availability.
+
+
+## Stage 43 — search normalization regression
+
+The homepage browser tests now additionally verify case-insensitive service search and two more realistic aliases: “bike repair” and “landscaper”. These checks run in desktop and mobile Chromium against the built static site and use no external services or customer data.
