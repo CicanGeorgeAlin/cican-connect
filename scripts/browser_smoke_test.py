@@ -35,6 +35,46 @@ with sync_playwright() as p:
             check(response is not None and response.status == 200, f"{filename} loads at {viewport['width']}px")
             check(bool(page.title().strip()), f"{filename} has a document title")
             check(page.locator("html").get_attribute("lang") == "en-IE", f"{filename} declares en-IE")
+
+            # Accessibility checks run against the exact built artifact in Chromium.
+            axe_path = Path("node_modules/axe-core/axe.min.js").resolve()
+            check(axe_path.is_file(), "pinned axe-core accessibility engine is installed")
+            page.add_script_tag(path=str(axe_path))
+            audit = page.evaluate("""async () => {
+              const result = await axe.run(document, {
+                runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "best-practice"] }
+              });
+              return result.violations.map(v => ({
+                id: v.id, impact: v.impact, help: v.help,
+                nodes: v.nodes.map(n => ({ target: n.target, summary: n.failureSummary }))
+              }));
+            }""")
+            serious = [v for v in audit if v["impact"] in ("critical", "serious")]
+            if serious:
+                for violation in serious:
+                    print("ACCESSIBILITY VIOLATION " + filename + ": " + str(violation))
+            check(not serious, f"{filename} has no critical or serious axe-core accessibility violations")
+
+            # Visible keyboard focus must move through real interactive controls.
+            page.keyboard.press("Tab")
+            focus = page.evaluate("""() => {
+              const el = document.activeElement;
+              if (!el || el === document.body || el === document.documentElement) return null;
+              const style = getComputedStyle(el);
+              const rect = el.getBoundingClientRect();
+              return {
+                tag: el.tagName,
+                visible: rect.width > 0 && rect.height > 0 && style.visibility !== "hidden" && style.display !== "none",
+                outlineStyle: style.outlineStyle,
+                outlineWidth: style.outlineWidth,
+                boxShadow: style.boxShadow,
+                name: (el.innerText || el.getAttribute("aria-label") || el.getAttribute("title") || el.getAttribute("placeholder") || "").trim()
+              };
+            }""")
+            check(bool(focus and focus["visible"]), f"{filename} keyboard Tab reaches a visible control")
+            if focus:
+                has_focus_style = (focus["outlineStyle"] not in ("none", "") and focus["outlineWidth"] not in ("0px", "0")) or focus["boxShadow"] != "none"
+                check(has_focus_style, f"{filename} first keyboard-focused control has a visible focus treatment")
             overflow = page.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth")
             check(not overflow, f"{filename} has no horizontal page overflow at {viewport['width']}px")
 
