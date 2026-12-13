@@ -112,6 +112,19 @@ with sync_playwright() as p:
                 page.locator("#searchForm button[type=submit]").click()
                 check("Building & skilled trades" in page.locator("#searchResult").inner_text(),
                       "homepage search resolves plumber to the trades category")
+                alias_cases = [
+                    ("roofer", "Building & skilled trades"),
+                    ("cleaner", "Cleaning & maintenance"),
+                    ("movers", "Moving & transport"),
+                    ("mechanic", "Vehicle services"),
+                    ("accountant", "Business & digital services"),
+                    ("photographer", "Events & creative services"),
+                ]
+                for query, expected_category in alias_cases:
+                    page.locator("#serviceSearch").fill(query)
+                    page.locator("#searchForm button[type=submit]").click()
+                    check(expected_category in page.locator("#searchResult").inner_text(),
+                          f"homepage alias {query} resolves to {expected_category}")
                 page.locator("#serviceSearch").fill("GARDENER")
                 page.locator("#searchForm button[type=submit]").click()
                 check("Gardens & outdoor services" in page.locator("#searchResult").inner_text(),
