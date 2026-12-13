@@ -102,14 +102,47 @@ with sync_playwright() as p:
                 page.locator("#searchForm button[type=submit]").click()
                 check("No matching launch category" in page.locator("#searchResult").inner_text(),
                       "homepage search explains an unmatched term")
+                page.locator("#serviceSearch").fill("Sparky")
+                page.locator("#searchForm button[type=submit]").click()
+                check("Building & skilled trades" in page.locator("#searchResult").inner_text(),
+                      "homepage search resolves the sparky alias")
+                check(page.locator('.cat[aria-current="true"]').count() == 1,
+                      "homepage alias search highlights exactly one matching category")
+                page.locator("#serviceSearch").fill("plumber")
+                page.locator("#searchForm button[type=submit]").click()
+                check("Building & skilled trades" in page.locator("#searchResult").inner_text(),
+                      "homepage search resolves plumber to the trades category")
+                page.locator("#serviceSearch").fill("   ")
+                page.locator("#searchForm button[type=submit]").click()
+                check("Type a service to search" in page.locator("#searchResult").inner_text(),
+                      "homepage search gives guidance for a blank query")
+                page.locator("#categoryGrid .cat").filter(has_text="Vehicle services").click()
+                check("Vehicle services" in page.locator("#searchResult").inner_text(),
+                      "homepage category cards can be selected directly")
             elif filename == "directory.html":
+                page.locator("#directoryForm button[type=submit]").click()
+                check(not page.locator("#directoryStatus").evaluate("(el) => el.classList.contains('visible')"),
+                      "directory does not show results when required filters are missing")
+                check(not page.locator("#service").evaluate("(el) => el.checkValidity()"),
+                      "directory service selection is required")
                 page.locator("#service").select_option(label="Cleaning & maintenance")
                 page.locator("#area").select_option(label="Dublin City")
                 page.locator("#directoryForm button[type=submit]").click()
                 check("No approved listings published yet." in page.locator("#statusTitle").inner_text(),
                       "directory filter displays honest empty-state result")
-                check("Cleaning & maintenance in Dublin City" in page.locator("#statusText").inner_text(),
-                      "directory empty state reflects selected filters")
+                check("You selected Cleaning & maintenance in Dublin City." in page.locator("#statusText").inner_text(),
+                      "directory empty state reflects selected service and area")
+                check("not connected to a provider database" in page.locator("#statusText").inner_text(),
+                      "directory clearly discloses that results are not live")
+                page.locator("#area").select_option(label="Fingal")
+                page.locator("#directoryForm button[type=submit]").click()
+                check("Cleaning & maintenance in Fingal" in page.locator("#statusText").inner_text(),
+                      "directory updates its result for a changed area")
+                page.locator("#service").select_option(label="Garden maintenance")
+                page.locator("#area").select_option(label="South Dublin")
+                page.locator("#directoryForm button[type=submit]").click()
+                check("Garden maintenance in South Dublin" in page.locator("#statusText").inner_text(),
+                      "directory supports a second service and Dublin area combination")
             elif filename == "provider-service-editor-preview.html":
                 check(page.locator("#serviceList .service-option").count() == 73,
                       "service editor renders all 73 controlled services")
